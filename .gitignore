@@ -13,3 +13,21 @@ _autologin_tmp.html
 
 # Dependencies (none used now, but guard against accidental commits)
 node_modules/
+
+# ===== Drafts / mockups / scratch — NOT part of the running localhost:4000 app =====
+# (kept on disk for reference; the repo only tracks the real working app)
+/analytics-home-v3.html
+/analytics-home-variants.html
+/benchmark-report.html
+/dashboard-artifacts-problem.html
+/sample-dashboard.html
+/ANALYTICS_HUB_MODULES.md
+/_archive/
+/_report/
+/_v3/
+# design-demos: everything is a draft mockup EXCEPT home-vibe/my-assets.html
+# (that one is loaded by the app's "My Library" iframe)
+/design-demos/*
+!/design-demos/home-vibe/
+/design-demos/home-vibe/*
+!/design-demos/home-vibe/my-assets.html
