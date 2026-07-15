@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hero + KPI — Layout 1 (inline)</title>
+<link rel="stylesheet" href="../quick-access/_shared.css">
+<style>
+  .page{max-width:1060px;padding-top:10px}
+  .demo-banner{margin-top:16px}
+  .greet{display:flex;align-items:baseline;gap:12px;margin:14px 0 14px}
+  .greet h1{font-size:30px;font-weight:800;letter-spacing:-.03em;margin:0}
+  .greet .date{font-size:13px;color:var(--muted2);font-weight:600}
+
+  /* one dark hero band: insight (left) + KPI tiles (right) */
+  .hero{background:linear-gradient(120deg,#0e1a30 0%,#152541 55%,#2a2233 100%);color:#fff;
+    border-radius:18px;padding:22px 24px;display:grid;grid-template-columns:1fr 1.15fr;gap:26px;align-items:center}
+  .hero .ey{font-size:11px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:#ffb997;
+    margin-bottom:12px;display:flex;align-items:center;gap:7px}
+  .hero .ey .gsel{margin-left:auto;font-size:11px;color:rgba(255,255,255,.75);background:rgba(255,255,255,.1);
+    padding:3px 10px;border-radius:20px;letter-spacing:.02em;text-transform:none;font-weight:600}
+  .hero .big{font-size:36px;font-weight:800;letter-spacing:-.02em;line-height:1;margin:0 0 5px}
+  .hero .big .dn{color:#ff8a8a;font-size:18px;font-weight:700;margin-left:9px}
+  .hero .cap{font-size:12.5px;color:rgba(255,255,255,.68);margin:0 0 14px;line-height:1.45}
+  .hero .rows{display:flex;flex-direction:column;gap:8px}
+  .hero .r{display:flex;gap:9px;font-size:12px;color:rgba(255,255,255,.82);line-height:1.4}
+  .hero .r .d{width:6px;height:6px;border-radius:50%;margin-top:5px;flex-shrink:0}
+
+  /* KPI tiles (right, translucent) */
+  .kpis{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+  .kpi{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:13px;padding:14px 15px}
+  .kpi .l{font-size:11px;color:rgba(255,255,255,.6);font-weight:600;letter-spacing:.02em}
+  .kpi .v{font-size:22px;font-weight:800;margin:6px 0 4px;letter-spacing:-.01em}
+  .kpi .d{font-size:11.5px;font-weight:700;display:flex;align-items:center;gap:4px}
+  .kpi .d.up{color:#4ade80}.kpi .d.dn{color:#ff8a8a}
+  .kpi .d small{color:rgba(255,255,255,.5);font-weight:500}
+
+  .searchB{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #e8e8e8;border-radius:14px;
+    padding:15px 20px;box-shadow:0 4px 18px rgba(15,27,50,.05);margin:16px 0 6px}
+  .searchB svg{width:19px;height:19px;color:var(--muted2)}
+  .searchB input{border:0;outline:0;flex:1;font-size:15px;background:transparent}
+  .searchB .aibtn{background:var(--primary);color:#fff;border:0;border-radius:9px;padding:9px 15px;font-weight:700;font-size:13px;cursor:pointer}
+  .qacts{display:flex;gap:10px;margin-top:12px}
+  .qacts a{font-size:12.5px;color:var(--muted);text-decoration:none;font-weight:600;background:#fff;border:1px solid var(--bd);padding:8px 14px;border-radius:9px;display:inline-flex;align-items:center;gap:7px}
+  .qacts a:hover{border-color:#f6c4ad;color:var(--ink)}
+  @media(max-width:860px){.hero{grid-template-columns:1fr}}
+</style></head>
+<body>
+<div class="demo-banner"><span class="opt">LAYOUT 1</span><div><h1>Hero gộp luôn KPI (inline)</h1>
+<p>Gross Booking = số hero, AOV / PU / CVR nằm thành 3 ô ngay bên phải. Insight + số liệu trong 1 dải.</p></div></div>
+
+<div class="page">
+  <div class="greet"><h1>Good morning, Vy 👋</h1><span class="date">Wednesday, July 3</span></div>
+
+  <div class="hero">
+    <div>
+      <div class="ey"><svg viewBox="0 0 20 20" fill="currentColor" width="13"><path d="M10 1.4l2.4 4.9 5.4.8-3.9 3.8.9 5.4L10 14.6 5.2 16.1l.9-5.4L2.2 7.1l5.4-.8z"/></svg> Key metrics · AI summary <span class="gsel">🎮 Lineage 2 Mobile ▾</span></div>
+      <div class="big">1.2B<span class="dn">▼ 50.1%</span></div>
+      <p class="cap">Gross Booking · vs prev (80.33M). CCU peaked 8,500 during golden hours.</p>
+      <div class="rows">
+        <div class="r"><span class="d" style="background:#38bdf8"></span><span><b>Technical</b> — all pipelines healthy · 1 minor log delay (resolved)</span></div>
+        <div class="r"><span class="d" style="background:#fbbf24"></span><span><b>Recommendation</b> — launch a 24h flash event for mid-tier spenders</span></div>
+      </div>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><div class="l">AOV</div><div class="v">23.2K</div><div class="d up">▲ 10.1% <small>· 9.33K</small></div></div>
+      <div class="kpi"><div class="l">PU</div><div class="v">6,329</div><div class="d up">▲ 10.1% <small>· 9.33K</small></div></div>
+      <div class="kpi"><div class="l">CVR%</div><div class="v">87.3%</div><div class="d up">▲ 10.1% <small>· 79.7%</small></div></div>
+      <div class="kpi" style="grid-column:1/-1;background:rgba(240,90,34,.14);border-color:rgba(240,90,34,.3)"><div class="l" style="color:#ffb997">Gross Booking (primary)</div><div class="v">1.2B <span style="font-size:13px;color:#ff8a8a;font-weight:700">▼ 50.1%</span></div></div>
+    </div>
+  </div>
+
+  <div class="searchB"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="9" cy="9" r="6"/><path d="M14 14l4 4" stroke-linecap="round"/></svg><input placeholder="Search dashboards, metrics, datasets, games — or ask a question…"><button class="aibtn">✦ Ask AI</button></div>
+  <div class="qacts"><a>＋ Create new dashboard</a><a>✦ Ask AI about your data</a><a>▦ Browse metrics catalog</a></div>
+</div>
+</body></html>

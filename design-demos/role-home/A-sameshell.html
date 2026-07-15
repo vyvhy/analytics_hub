@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analytics Zone — Home</title>
+<style>
+  :root{
+    --orange:#F05A22; --orange-hover:#F3743F; --orange-pressed:#D8410F; --orange-tint:#FDEAE3;
+    --ink:#1f1f1f; --muted:#595959; --muted2:#8a8f98;
+    --border:#d9d9d9; --border-lite:#f0f0f0;
+    --bg:#f5f5f5; --card:#ffffff; --pos:#52c41a; --neg:#ff4d4f;
+    --radius:8px; --shadow:0 1px 2px rgba(16,24,40,.05);
+    --font:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{font-family:var(--font);color:var(--ink);background:var(--bg);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased;overflow-x:hidden;}
+  a{color:inherit;text-decoration:none;}
+  .app{display:flex;min-height:100vh;}
+
+  /* ---------- SIDEBAR ---------- */
+  .sidebar{width:230px;flex:0 0 230px;background:var(--card);border-right:1px solid var(--border-lite);
+    position:sticky;top:0;height:100vh;align-self:flex-start;display:flex;flex-direction:column;padding:16px 12px;}
+  .brand{display:flex;align-items:center;gap:10px;padding:6px 8px 14px;}
+  .brand .mark{width:30px;height:30px;border-radius:8px;background:var(--orange);color:#fff;font-weight:800;
+    display:flex;align-items:center;justify-content:center;font-size:16px;}
+  .brand .name{font-weight:700;font-size:15px;letter-spacing:-.01em;}
+  .nav-sec{font-size:10.5px;font-weight:700;letter-spacing:.08em;color:var(--muted2);text-transform:uppercase;padding:14px 10px 6px;}
+  .nav-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:6px;color:var(--muted);font-weight:500;cursor:pointer;font-size:13.5px;}
+  .nav-item:hover{background:var(--bg);color:var(--ink);}
+  .nav-item.active{background:var(--orange-tint);color:var(--orange-pressed);font-weight:600;}
+  .nav-item svg{width:17px;height:17px;flex:0 0 17px;stroke:currentColor;fill:none;stroke-width:1.7;}
+  .side-spacer{flex:1 1 auto;}
+  .userchip{display:flex;align-items:center;gap:10px;padding:10px;border-top:1px solid var(--border-lite);margin-top:8px;}
+  .userchip .av{width:34px;height:34px;border-radius:8px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex:0 0 34px;}
+  .userchip .nm{font-weight:600;font-size:13px;}
+  .userchip .rl{font-size:11.5px;color:var(--muted2);}
+
+  /* ---------- MAIN ---------- */
+  .main{flex:1 1 auto;min-width:0;}
+  .topbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--border-lite);display:flex;align-items:center;gap:18px;padding:12px 32px;}
+  .greet{font-weight:700;font-size:16px;white-space:nowrap;}
+  .search{flex:1 1 auto;max-width:560px;margin:0 auto;position:relative;}
+  .search input{width:100%;height:38px;border:1px solid var(--border);border-radius:8px;padding:0 12px 0 36px;font-size:13px;font-family:var(--font);background:var(--card);color:var(--ink);}
+  .search input::placeholder{color:var(--muted2);}
+  .search svg{position:absolute;left:11px;top:10px;width:17px;height:17px;stroke:var(--muted2);fill:none;stroke-width:1.8;}
+  .top-actions{display:flex;align-items:center;gap:12px;}
+  .btn-ai{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 14px;background:var(--orange);color:#fff;border:none;border-radius:8px;font-weight:600;font-size:13px;cursor:pointer;font-family:var(--font);}
+  .btn-ai:hover{background:var(--orange-hover);}
+  .btn-ai svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:1.8;}
+  .icon-btn{width:38px;height:38px;border:1px solid var(--border);border-radius:8px;background:var(--card);display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;}
+  .icon-btn svg{width:18px;height:18px;stroke:var(--muted);fill:none;stroke-width:1.7;}
+  .icon-btn .dot{position:absolute;top:6px;right:7px;width:7px;height:7px;background:var(--orange);border-radius:50%;border:1.5px solid #fff;}
+  .top-av{width:38px;height:38px;border-radius:8px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;}
+
+  .content{padding:24px 32px 60px;max-width:1240px;}
+
+  /* ---------- HERO ROW ---------- */
+  .hero-row{display:grid;grid-template-columns:minmax(0,1fr) 328px;gap:24px;align-items:start;}
+  .hero-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+  .hero-title{font-size:19px;font-weight:700;letter-spacing:-.01em;}
+  .hero-sub{font-size:12.5px;color:var(--muted2);margin-top:2px;}
+  .scope-pill{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border:1px solid var(--border);border-radius:8px;background:var(--card);font-weight:600;font-size:13px;cursor:pointer;}
+  .scope-pill.static{background:var(--orange-tint);border-color:transparent;color:var(--orange-pressed);cursor:default;}
+  .scope-pill svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;}
+  .scope-pill .cnt{font-weight:700;}
+
+  .kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+  .kpi{background:var(--card);border:1px solid var(--border-lite);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px 15px;}
+  .kpi-label{font-size:12px;color:var(--muted2);font-weight:600;margin-bottom:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .kpi-value{font-size:25px;font-weight:750;letter-spacing:-.02em;line-height:1.1;}
+  .kpi-foot{margin-top:9px;display:flex;align-items:center;gap:7px;flex-wrap:wrap;}
+  .delta{display:inline-flex;align-items:center;gap:2px;font-weight:700;font-size:12.5px;}
+  .delta.pos{color:var(--pos);} .delta.neg{color:var(--neg);} .delta.flat{color:var(--muted2);}
+  .kpi-sub{font-size:11.5px;color:var(--muted2);}
+
+  .charts{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px;}
+  .chart-card{background:var(--card);border:1px solid var(--border-lite);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px 15px;}
+  .chart-card h4{margin:0 0 12px;font-size:13.5px;font-weight:700;}
+  .chart-card .ct-sub{font-weight:500;color:var(--muted2);font-size:11.5px;margin-left:6px;}
+  .chart-body{display:flex;align-items:center;gap:14px;}
+  .legend{display:flex;flex-direction:column;gap:8px;font-size:12px;min-width:96px;}
+  .legend .lg{display:flex;align-items:center;gap:7px;}
+  .legend .sw{width:10px;height:10px;border-radius:3px;flex:0 0 10px;}
+  .legend .lv{font-weight:700;}
+  .legend .ll{color:var(--muted);}
+  svg.chart{width:100%;height:auto;display:block;font-family:var(--font);}
+  .cx-lab{font-size:9px;fill:var(--muted2);} .cx-val{font-size:10px;fill:var(--muted);font-weight:600;}
+
+  /* ---------- RIGHT RAIL ---------- */
+  .rail{display:flex;flex-direction:column;gap:16px;}
+  .rail-card{background:var(--card);border:1px solid var(--border-lite);border-radius:var(--radius);box-shadow:var(--shadow);padding:15px;}
+  .rail-card h4{margin:0 0 11px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:7px;}
+  .rail-card h4 svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8;}
+  .ai-card{border:1px solid var(--orange-tint);background:linear-gradient(180deg,#fff,#fffaf7);}
+  .ai-card h4{color:var(--orange-pressed);}
+  .ai-card .badge{margin-left:auto;font-size:10px;font-weight:700;color:var(--orange-pressed);background:var(--orange-tint);padding:2px 7px;border-radius:20px;}
+  .ai-body{font-size:12.5px;color:var(--muted);line-height:1.55;}
+  .ai-body b{color:var(--ink);font-weight:650;}
+  .ai-body .pos{color:var(--pos);font-weight:700;} .ai-body .neg{color:var(--neg);font-weight:700;}
+  .dash-item{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border-lite);}
+  .dash-item:last-child{border-bottom:none;padding-bottom:0;}
+  .dash-item .dic{width:30px;height:30px;border-radius:6px;background:var(--bg);display:flex;align-items:center;justify-content:center;flex:0 0 30px;}
+  .dash-item .dic svg{width:15px;height:15px;stroke:var(--muted);fill:none;stroke-width:1.7;}
+  .dash-item .dt{font-weight:600;font-size:13px;}
+  .dash-item .dm{font-size:11.5px;color:var(--muted2);}
+  .qa{display:flex;flex-direction:column;gap:8px;}
+  .qa a{display:flex;align-items:center;gap:9px;padding:9px 11px;border:1px solid var(--border);border-radius:7px;font-weight:600;font-size:12.5px;color:var(--ink);}
+  .qa a:hover{border-color:var(--orange);color:var(--orange-pressed);background:var(--orange-tint);}
+  .qa a svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8;}
+
+  /* ---------- PRIMARY LIST (same card shell, swapped scope) ---------- */
+  .section{margin-top:30px;}
+  .sec-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:14px;}
+  .sec-title{font-size:16px;font-weight:700;letter-spacing:-.01em;}
+  .sec-title .cnt{color:var(--muted2);font-weight:600;font-size:13px;margin-left:6px;}
+  .sec-link{font-size:12.5px;font-weight:600;color:var(--orange-pressed);cursor:pointer;}
+  .card-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;}
+  .item-card{background:var(--card);border:1px solid var(--border-lite);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;}
+  .thumb{height:96px;background:repeating-linear-gradient(135deg,#eceded,#eceded 10px,#f4f5f5 10px,#f4f5f5 20px);
+    display:flex;align-items:center;justify-content:center;position:relative;border-bottom:1px solid var(--border-lite);}
+  .thumb .tlab{font-size:11px;font-weight:600;color:var(--muted2);background:rgba(255,255,255,.72);padding:3px 8px;border-radius:5px;}
+  .thumb .rank{position:absolute;top:8px;left:8px;width:24px;height:24px;border-radius:6px;background:var(--ink);color:#fff;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;}
+  .thumb .share{position:absolute;top:8px;right:8px;font-size:10.5px;font-weight:700;color:var(--muted);background:rgba(255,255,255,.85);padding:2px 7px;border-radius:20px;}
+  .thumb .spk{position:absolute;bottom:8px;right:8px;}
+  .ic-body{padding:12px 13px 13px;display:flex;flex-direction:column;gap:3px;flex:1;}
+  .ic-title{font-weight:700;font-size:13.5px;letter-spacing:-.01em;}
+  .ic-meta{font-size:11.5px;color:var(--muted2);}
+  .ic-foot{margin-top:auto;padding-top:10px;display:flex;align-items:baseline;gap:8px;}
+  .ic-metric{font-weight:750;font-size:16px;letter-spacing:-.01em;}
+  .ic-metriclab{font-size:10.5px;color:var(--muted2);font-weight:600;text-transform:uppercase;letter-spacing:.04em;}
+  /* watchlist variant of the same card shell */
+  .wl-break{margin-top:6px;font-size:11.5px;color:var(--muted);border-top:1px dashed var(--border);padding-top:8px;}
+  .wl-break b{color:var(--ink);}
+
+  /* ---------- EXPLORE TILES ---------- */
+  .tiles{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;}
+  .tile{background:var(--card);border:1px solid var(--border-lite);border-radius:var(--radius);box-shadow:var(--shadow);padding:15px 13px;display:flex;flex-direction:column;gap:9px;cursor:pointer;}
+  .tile:hover{border-color:var(--orange);}
+  .tile .ti{width:34px;height:34px;border-radius:8px;background:var(--orange-tint);display:flex;align-items:center;justify-content:center;}
+  .tile .ti svg{width:18px;height:18px;stroke:var(--orange-pressed);fill:none;stroke-width:1.7;}
+  .tile .tt{font-weight:700;font-size:13px;}
+  .tile .tm{font-size:11.5px;color:var(--muted2);}
+
+  /* ---------- FLOATING AI ---------- */
+  .fab{position:fixed;right:26px;bottom:26px;z-index:40;display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 18px;background:var(--orange);color:#fff;border-radius:26px;font-weight:700;font-size:13.5px;box-shadow:0 6px 20px rgba(240,90,34,.35);cursor:pointer;}
+  .fab:hover{background:var(--orange-hover);}
+  .fab svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:1.9;}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- SIDEBAR (constant chrome) -->
+  <aside class="sidebar">
+    <div class="brand"><div class="mark">A</div><div class="name">Analytics Zone</div></div>
+    <div class="nav-item active">
+      <svg viewBox="0 0 24 24"><path d="M3 12l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Analytics Home</div>
+    <div class="nav-item">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>My dashboards</div>
+    <div class="nav-item">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 20h8M12 18v2"/></svg>Game Dashboard 2.0</div>
+    <div class="nav-item">
+      <svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 7h6M9 11h6M9 15h4"/></svg>My apps</div>
+
+    <div class="nav-sec">Quick access</div>
+    <div class="nav-item"><svg viewBox="0 0 24 24"><path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 16.5 7.1 18.2 8 12.7 4 8.8 9.5 8z"/></svg>Starred</div>
+    <div class="nav-item"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Recently viewed</div>
+
+    <div class="nav-sec">Settings</div>
+    <div class="nav-item"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 9h18"/></svg>Dashboard Settings</div>
+    <div class="nav-item"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>Permission</div>
+    <div class="nav-item"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 00-.1-1l2-1.5-2-3.5-2.3 1a7 7 0 00-1.7-1L14.5 3h-5l-.4 2.5a7 7 0 00-1.7 1l-2.3-1-2 3.5L3.1 11a7 7 0 000 2l-2 1.5 2 3.5 2.3-1a7 7 0 001.7 1L9.5 21h5l.4-2.5a7 7 0 001.7-1l2.3 1 2-3.5-2-1.5c.1-.3.1-.7.1-1z"/></svg>Workspace Settings</div>
+
+    <div class="side-spacer"></div>
+    <div class="userchip">
+      <div class="av" id="chipAv">V</div>
+      <div><div class="nm" id="chipName">Vy Vo</div><div class="rl" id="chipRole">Studio Analyst</div></div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="topbar">
+      <div class="greet" id="greet">Good morning, Vy</div>
+      <div class="search">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
+        <input placeholder="Search dashboards, metrics, datasets, games — or ask a question…">
+      </div>
+      <div class="top-actions">
+        <button class="btn-ai"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.5L18 9l-4.2 1.5L12 15l-1.8-4.5L6 9l4.2-1.5z"/></svg>Ask AI</button>
+        <div class="icon-btn"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 10-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg><span class="dot"></span></div>
+        <div class="top-av" id="topAv">V</div>
+      </div>
+    </div>
+
+    <div class="content" id="content"><!-- rendered by JS --></div>
+  </main>
+</div>
+
+<div class="fab"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.5L18 9l-4.2 1.5L12 15l-1.8-4.5L6 9l4.2-1.5z"/></svg>Ask AI</div>
+
+<script>
+/* =========================================================================
+   OPTION A — "Same shell, swapped scope"
+   All roles share ONE skeleton: hero(KPIs + 2 charts) + right rail, then a
+   primary list (same card shell), then the Explore-by-data-type tile row.
+   Only CONTENT/scope inside each slot swaps by ?role=.
+   ========================================================================= */
+
+/* ---------- tiny SVG chart helpers (exact spec numbers) ---------- */
+const NF = n => n;
+
+function deltaHtml(d){ // d = {t:'▲10.1%', dir:'pos'|'neg'|'flat'}
+  return `<span class="delta ${d.dir}">${d.t}</span>`;
+}
+
+// two-segment (or single) donut
+function donut(segs, centerTop, centerBottom){
+  const R=52, C=2*Math.PI*R, cx=64, cy=64;
+  let off=0, arcs='';
+  segs.forEach(s=>{
+    const len=C*s.pct/100;
+    arcs+=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${s.color}" stroke-width="20"
+      stroke-dasharray="${len.toFixed(2)} ${(C-len).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}"
+      transform="rotate(-90 ${cx} ${cy})"/>`;
+    off+=len;
+  });
+  return `<svg class="chart" viewBox="0 0 128 128" style="max-width:150px">
+    ${arcs}
+    <text x="${cx}" y="${cy-2}" text-anchor="middle" font-size="18" font-weight="750" fill="#1f1f1f">${centerTop}</text>
+    <text x="${cx}" y="${cy+14}" text-anchor="middle" font-size="9.5" fill="#8a8f98">${centerBottom}</text>
+  </svg>`;
+}
+
+// grouped vertical bars: two series over labels
+function groupedBars(labels, a, b, ca, cb){
+  const W=360,H=170,padB=22,padT=10,padL=6, n=labels.length;
+  const max=Math.max(...a,...b)*1.1;
+  const gw=(W-padL*2)/n, bw=gw*0.30;
+  let bars='',axis='';
+  for(let i=0;i<n;i++){
+    const gx=padL+i*gw+gw/2;
+    const ha=(a[i]/max)*(H-padB-padT), hb=(b[i]/max)*(H-padB-padT);
+    bars+=`<rect x="${(gx-bw-2).toFixed(1)}" y="${(H-padB-hb).toFixed(1)}" width="${bw}" height="${hb.toFixed(1)}" rx="2" fill="${cb}"/>`;
+    bars+=`<rect x="${(gx+2).toFixed(1)}" y="${(H-padB-ha).toFixed(1)}" width="${bw}" height="${ha.toFixed(1)}" rx="2" fill="${ca}"/>`;
+    axis+=`<text class="cx-lab" x="${gx.toFixed(1)}" y="${H-6}" text-anchor="middle">${labels[i]}</text>`;
+  }
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}"><line x1="${padL}" y1="${H-padB}" x2="${W-padL}" y2="${H-padB}" stroke="#f0f0f0"/>${bars}${axis}</svg>`;
+}
+
+// simple vertical bars (single series) with value labels
+function vBars(labels, vals, color, fmt){
+  const W=360,H=170,padB=22,padT=18,padL=6, n=labels.length;
+  const max=Math.max(...vals)*1.15;
+  const gw=(W-padL*2)/n, bw=gw*0.5;
+  let bars='',axis='';
+  for(let i=0;i<n;i++){
+    const gx=padL+i*gw+gw/2;
+    const h=(vals[i]/max)*(H-padB-padT);
+    bars+=`<rect x="${(gx-bw/2).toFixed(1)}" y="${(H-padB-h).toFixed(1)}" width="${bw}" height="${h.toFixed(1)}" rx="2.5" fill="${color}"/>`;
+    bars+=`<text class="cx-val" x="${gx.toFixed(1)}" y="${(H-padB-h-5).toFixed(1)}" text-anchor="middle">${fmt(vals[i])}</text>`;
+    axis+=`<text class="cx-lab" x="${gx.toFixed(1)}" y="${H-6}" text-anchor="middle">${labels[i]}</text>`;
+  }
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}"><line x1="${padL}" y1="${H-padB}" x2="${W-padL}" y2="${H-padB}" stroke="#f0f0f0"/>${bars}${axis}</svg>`;
+}
+
+// horizontal bars with label + value
+function hBars(items, color, fmt){
+  const W=360, rowH=27, padT=6, lw=78, barX=lw+8, barMax=W-barX-46;
+  const H=padT+items.length*rowH+4;
+  const max=Math.max(...items.map(i=>i.v))*1.12;
+  let rows='';
+  items.forEach((it,i)=>{
+    const y=padT+i*rowH;
+    const w=(it.v/max)*barMax;
+    const c=it.color||color;
+    rows+=`<text x="0" y="${y+16}" font-size="11" fill="#595959" font-weight="600">${it.label}</text>`;
+    rows+=`<rect x="${barX}" y="${y+5}" width="${barMax}" height="13" rx="3" fill="#f4f5f5"/>`;
+    rows+=`<rect x="${barX}" y="${y+5}" width="${w.toFixed(1)}" height="13" rx="3" fill="${c}"/>`;
+    rows+=`<text x="${barX+barMax+6}" y="${y+16}" font-size="11" fill="#1f1f1f" font-weight="700">${fmt(it.v)}</text>`;
+  });
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}">${rows}</svg>`;
+}
+
+// line/area trend
+function lineChart(labels, vals, color){
+  const W=360,H=170,padB=22,padT=14,padL=8,padR=8;
+  const max=Math.max(...vals)*1.08, min=Math.min(...vals)*0.9;
+  const n=vals.length, iw=(W-padL-padR)/(n-1), ih=H-padB-padT;
+  const pts=vals.map((v,i)=>[padL+i*iw,(H-padB)-((v-min)/(max-min))*ih]);
+  const line=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+  const area=line+` L ${(W-padR).toFixed(1)} ${H-padB} L ${padL} ${H-padB} Z`;
+  let dots='',axis='';
+  pts.forEach((p,i)=>{ dots+=`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.6" fill="#fff" stroke="${color}" stroke-width="2"/>`;
+    if(labels[i])axis+=`<text class="cx-lab" x="${p[0].toFixed(1)}" y="${H-6}" text-anchor="middle">${labels[i]}</text>`; });
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}">
+    <path d="${area}" fill="${color}" fill-opacity="0.10"/>
+    <path d="${line}" fill="none" stroke="${color}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+    ${dots}${axis}</svg>`;
+}
+
+// mini sparkline for leaderboard cards
+function spark(vals, color){
+  const W=64,H=22; const max=Math.max(...vals),min=Math.min(...vals);
+  const pts=vals.map((v,i)=>`${(i*(W/(vals.length-1))).toFixed(1)},${(H-2-((v-min)/(max-min||1))*(H-4)).toFixed(1)}`).join(' ');
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" class="spk"><polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+}
+
+/* ---------- shared small icon set ---------- */
+const IC = {
+  chev:`<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>`,
+  gauge:`<svg viewBox="0 0 24 24"><path d="M12 13l4-4"/><path d="M4 18a8 8 0 1116 0"/></svg>`,
+  chart:`<svg viewBox="0 0 24 24"><path d="M4 19V5"/><path d="M4 15l4-4 4 3 6-7"/></svg>`,
+  money:`<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>`,
+  spark:`<svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.5L18 9l-4.2 1.5L12 15l-1.8-4.5L6 9l4.2-1.5z"/></svg>`,
+  down:`<svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg>`,
+  plus:`<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>`,
+  share:`<svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8 11l8-4M8 13l8 4"/></svg>`,
+  bell:`<svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 10-12 0c0 7-3 8-3 8h18s-3-1-3-8"/></svg>`,
+  users:`<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0112 0"/><path d="M16 5a3 3 0 010 6M21 20a6 6 0 00-4-5.6"/></svg>`,
+  funnel:`<svg viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4-2v-4z"/></svg>`,
+};
+
+/* colors */
+const C_ORANGE='#F05A22', C_INK='#8a8f98', C_BLUE='#3a7afe', C_TEAL='#12b0a0';
+
+/* ======================= ROLE DATA ======================= */
+const ROLES = {
+
+  /* ---------------- GAME / STUDIO ---------------- */
+  game:{
+    greet:'Good morning, Vy',
+    chip:{av:'V',name:'Vy Vo',role:'Studio Analyst · Dreamers'},
+    heroTitle:'Key metrics',
+    heroSub:'Your game · last 7 days vs previous period',
+    scope:{static:false, label:'Nghich Thuy Han', chev:true},
+    kpis:[
+      {label:'Gross Booking', value:'1.2B', d:{t:'▼ 50.1%',dir:'neg'}, sub:'vs prev 80.33M'},
+      {label:'AOV',           value:'23.2K', d:{t:'▲ 10.1%',dir:'pos'}, sub:'vs prev period'},
+      {label:'PU',            value:'6,329', d:{t:'▲ 10.1%',dir:'pos'}, sub:'paying users'},
+      {label:'CVR %',         value:'87.3%', d:{t:'▲ 10.1%',dir:'pos'}, sub:'conversion rate'},
+    ],
+    charts:[
+      {title:'Distribution By Shop', sub:'total 362.6k', body:'donut',
+        donut:[{label:'WEB',pct:80.3,color:C_ORANGE},{label:'IAP',pct:19.7,color:'#f7b79b'}],
+        center:['362.6k','total'],
+        legend:[{sw:C_ORANGE,ll:'WEB',lv:'80.3%'},{sw:'#f7b79b',ll:'IAP',lv:'19.7%'}]},
+      {title:'Weekly Gross Booking', sub:'this vs prev', body:'grouped',
+        labels:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+        a:[40,55,48,62,70,85,95], b:[45,50,52,58,60,75,80], ca:C_ORANGE, cb:'#f2c3ad',
+        legend:[{sw:C_ORANGE,ll:'This week',lv:''},{sw:'#f2c3ad',ll:'Prev week',lv:''}]},
+    ],
+    primary:{title:'Your games', cnt:'2', link:'Open studio', kind:'games',
+      cards:[
+        {thumb:'Nghich Thuy Han', title:'Nghich Thuy Han', meta:'Game Studio Dreamers', metric:'1.2B', mlab:'Gross Booking', d:{t:'▼ 50.1%',dir:'neg'}, spk:[80,70,65,60,55,50,48]},
+        {thumb:'Dau La Mini', title:'Dau La Mini', meta:'Fast Game Studio', metric:'412M', mlab:'Gross Booking', d:{t:'▲ 6.2%',dir:'pos'}, spk:[30,33,35,38,40,42,45]},
+      ]},
+    rail:{
+      ai:{body:`<b>Nghich Thuy Han</b> gross booking fell <span class="neg">50.1%</span> WoW — the drop concentrates on <b>WEB shop</b> (80.3% of volume) after the weekend promo ended. Paying users still grew <span class="pos">+10.1%</span>, so AOV, not demand, is the lever. Suggest reviewing the WEB pricing bundle.`},
+      dash:{title:'Your dashboards', items:[
+        {t:'KPI Overview — NTH', m:'Updated 8m ago', ic:'gauge'},
+        {t:'Revenue Deep-dive', m:'Updated 1h ago', ic:'money'},
+      ]},
+      qa:[{t:'Open KPI Overview',ic:'gauge'},{t:'Build a report',ic:'plus'},{t:'Share to studio',ic:'share'}],
+    },
+  },
+
+  /* ---------------- ALL GAMES / FP&A ---------------- */
+  allgames:{
+    greet:'Good morning, An',
+    chip:{av:'A',name:'An Nguyen',role:'FP&A Analyst · Finance'},
+    heroTitle:'Portfolio metrics',
+    heroSub:'All games · last 30 days vs previous period',
+    scope:{static:true, label:'All games', cnt:'52'},
+    kpis:[
+      {label:'Total Gross Booking', value:'48.6B', d:{t:'▲ 8.4%',dir:'pos'}, sub:'vs prev 44.8B'},
+      {label:'Total PU',            value:'512K',  d:{t:'▲ 6.2%',dir:'pos'}, sub:'paying users'},
+      {label:'Blended ARPPU',       value:'94.9K', d:{t:'▼ 2.1%',dir:'neg'}, sub:'vs prev period'},
+      {label:'Active games',        value:'52',    d:{t:'▲ 3',dir:'pos'}, sub:'live titles'},
+    ],
+    charts:[
+      {title:'Gross Booking by studio', sub:'in B', body:'vbars',
+        labels:['GS1','GS2','Dreamers','Fast','VNGG'], vals:[18.2,12.5,9.1,5.4,3.4], color:C_ORANGE,
+        fmt:v=>v.toFixed(1)},
+      {title:'Gross Booking trend', sub:'last 8 weeks', body:'line',
+        labels:['W1','','W3','','W5','','W7',''], vals:[41,42.5,43,44.8,45.2,46.1,47.4,48.6], color:C_ORANGE},
+    ],
+    primary:{title:'Games leaderboard', cnt:'top 5', link:'View all 52', kind:'leaderboard',
+      cards:[
+        {rank:1, thumb:'Nghich Thuy Han', title:'Nghich Thuy Han', meta:'Game Studio Dreamers', metric:'12.1B', mlab:'Gross Booking', share:'24.9%', d:{t:'▲ 12%',dir:'pos'}, spk:[9,9.5,10,10.4,11,11.5,12.1]},
+        {rank:2, thumb:'Lineage 2 Mobile', title:'Lineage 2 Mobile', meta:'GS1', metric:'9.4B', mlab:'Gross Booking', share:'19.3%', d:{t:'▲ 6%',dir:'pos'}, spk:[8.4,8.6,8.7,8.9,9,9.2,9.4]},
+        {rank:3, thumb:'JX1 Castle Siege', title:'JX1 Castle Siege', meta:'GS2', metric:'7.8B', mlab:'Gross Booking', share:'16.0%', d:{t:'▼ 2%',dir:'neg'}, spk:[8.2,8.1,8,7.9,7.9,7.85,7.8]},
+        {rank:4, thumb:'Gunny Origin', title:'Gunny Origin', meta:'Fast Game Studio', metric:'5.2B', mlab:'Gross Booking', share:'10.7%', d:{t:'▲ 18%',dir:'pos'}, spk:[4,4.2,4.5,4.7,4.9,5.05,5.2]},
+        {rank:5, thumb:'Kiem The Origin', title:'Kiem The Origin', meta:'GS1', metric:'4.1B', mlab:'Gross Booking', share:'8.4%', d:{t:'▲ 4%',dir:'pos'}, spk:[3.8,3.85,3.9,3.95,4,4.05,4.1]},
+      ]},
+    rail:{
+      ai:{body:`Portfolio gross booking is up <span class="pos">+8.4%</span>, led by <b>Dreamers</b> (NTH +12%) and <b>Gunny Origin</b> (+18%). <b>GS2</b> drags with JX1 <span class="neg">-2%</span>. Blended ARPPU slipped <span class="neg">-2.1%</span> — growth is coming from volume, not spend. Refund amount rose +5.0% across the portfolio; worth a look.`},
+      dash:{title:'Finance dashboards', items:[
+        {t:'Payment & Revenue Realtime', m:'Live', ic:'money'},
+        {t:'Gross Booking', m:'Updated 20m ago', ic:'chart'},
+        {t:'Revenue vs Net', m:'Updated 1h ago', ic:'gauge'},
+      ]},
+      qa:[{t:'Export portfolio report…',ic:'down'},{t:'Compare studios',ic:'chart'},{t:'Schedule to Finance',ic:'share'}],
+    },
+  },
+
+  /* ---------------- CROSS-GAME / LIVEOPS ---------------- */
+  crossgame:{
+    greet:'Good morning, Trang',
+    chip:{av:'T',name:'Trang Le',role:'LiveOps Analyst · Central'},
+    heroTitle:'IAP Refund — all games',
+    heroSub:'One metric-theme across the whole portfolio · last 30 days',
+    scope:{static:true, label:'All games', cnt:'52'},
+    kpis:[
+      {label:'Refund rate',   value:'1.8%',  d:{t:'▼ 0.3pt',dir:'pos'}, sub:'vs prev period'},
+      {label:'Refund amount', value:'214M',  d:{t:'▲ 5.0%',dir:'neg'}, sub:'vs prev period'},
+      {label:'Disputes',      value:'1,204', d:{t:'▼ 8%',dir:'pos'}, sub:'open + closed'},
+      {label:'Auto-approved', value:'92%',   d:{t:'▲ 1pt',dir:'pos'}, sub:'of refund requests'},
+    ],
+    charts:[
+      {title:'Refund rate by studio', sub:'in %', body:'hbars',
+        items:[{label:'GS1',v:2.1},{label:'GS2',v:1.4},{label:'Dreamers',v:1.9},{label:'Fast',v:1.2},{label:'VNGG',v:2.4,color:C_ORANGE}],
+        color:'#f2a07f', fmt:v=>v.toFixed(1)+'%'},
+      {title:'Refund rate trend', sub:'last 8 weeks', body:'line',
+        labels:['W1','','W3','','W5','','W7',''], vals:[2.3,2.2,2.1,2.0,2.1,1.9,1.9,1.8], color:C_ORANGE},
+    ],
+    primary:{title:'Cross-game watchlist', cnt:'4 metrics', link:'Manage watchlist', kind:'watchlist',
+      cards:[
+        {thumb:'Refund rate', title:'IAP Refund rate', meta:'across 52 games', metric:'1.8%', mlab:'portfolio avg', d:{t:'▼ 0.3pt',dir:'pos'}, breakHtml:`Top offender: <b>VNGG 2.4%</b> · lowest Fast 1.2%`},
+        {thumb:'Level-up D7', title:'Level-up completion (D7)', meta:'across 52 games', metric:'61%', mlab:'portfolio avg', d:{t:'▲ 2pt',dir:'pos'}, breakHtml:`Lowest: <b>JX1 48%</b> · best NTH 74%`},
+        {thumb:'Payment success', title:'Payment success rate', meta:'across 52 games', metric:'97.3%', mlab:'portfolio avg', d:{t:'▼ 0.4pt',dir:'neg'}, breakHtml:`Dip: <b>Gunny 95.1%</b> · best L2M 99.1%`},
+        {thumb:'D7 Retention', title:'D7 Retention', meta:'across 52 games', metric:'29%', mlab:'portfolio avg', d:{t:'▲ 1pt',dir:'pos'}, breakHtml:`Best: <b>NTH 31%</b> · lowest JX1 22%`},
+      ]},
+    rail:{
+      ai:{body:`Refund <b>rate</b> is improving (<span class="pos">-0.3pt</span>) but refund <b>amount</b> is up <span class="neg">+5.0%</span> — bigger tickets, not more of them. <b>VNGG</b> is the outlier at 2.4%. Separately, <b>JX1</b> lags on Level-up D7 (48%) and D7 retention (22%) — likely the same early-game friction.`},
+      dash:{title:'Cross-game reports', items:[
+        {t:'Level-up performance — all games', m:'Updated 15m ago', ic:'chart'},
+        {t:'IAP refund by studio', m:'Updated 40m ago', ic:'money'},
+        {t:'Payment funnel cross-game', m:'Updated 2h ago', ic:'funnel'},
+      ]},
+      qa:[{t:'Add metric to watchlist',ic:'plus'},{t:'Export cross-game CSV',ic:'down'},{t:'Alert on VNGG refunds',ic:'bell'}],
+    },
+  },
+
+  /* ---------------- PRODUCT / MINIAPPS ---------------- */
+  product:{
+    greet:'Good morning, Huy',
+    chip:{av:'H',name:'Huy Pham',role:'Product Analyst · Miniapps'},
+    heroTitle:'Miniapp metrics',
+    heroSub:'All miniapps · last 30 days vs previous period',
+    scope:{static:true, label:'All miniapps', cnt:'8'},
+    kpis:[
+      {label:'MAU',              value:'1.24M', d:{t:'▲ 9.0%',dir:'pos'}, sub:'monthly active users'},
+      {label:'New users',        value:'82K',   d:{t:'▲ 12%',dir:'pos'}, sub:'vs prev period'},
+      {label:'D7 Retention',     value:'24%',   d:{t:'▲ 1pt',dir:'pos'}, sub:'vs prev period'},
+      {label:'Feature adoption', value:'63%',   d:{t:'▲ 4pt',dir:'pos'}, sub:'of active users'},
+    ],
+    charts:[
+      {title:'Weekly active users', sub:'last 8 weeks', body:'vbars',
+        labels:['W1','W2','W3','W4','W5','W6','W7','W8'], vals:[980,1010,1040,1080,1120,1160,1200,1240], color:C_ORANGE,
+        fmt:v=>(v/1000).toFixed(2)+'M'},
+      {title:'Feature adoption', sub:'of active users', body:'donut',
+        donut:[{label:'Adopted',pct:63,color:C_ORANGE},{label:'Not yet',pct:37,color:'#eceded'}],
+        center:['63%','adopted'],
+        legend:[{sw:C_ORANGE,ll:'Adopted',lv:'63%'},{sw:'#eceded',ll:'Not yet',lv:'37%'}]},
+    ],
+    primary:{title:'Your miniapps', cnt:'4', link:'Open all miniapps', kind:'games',
+      cards:[
+        {thumb:'Payment Mini', title:'Payment Mini', meta:'Fintech', metric:'420K', mlab:'MAU', d:{t:'▲ 7%',dir:'pos'}, spk:[380,390,398,405,410,415,420]},
+        {thumb:'Rewards Hub', title:'Rewards Hub', meta:'Growth', metric:'310K', mlab:'MAU', d:{t:'▲ 11%',dir:'pos'}, spk:[270,278,285,292,300,305,310]},
+        {thumb:'Event Center', title:'Event Center', meta:'LiveOps', metric:'180K', mlab:'MAU', d:{t:'▼ 3%',dir:'neg'}, spk:[195,192,188,185,183,182,180]},
+        {thumb:'Referral', title:'Referral', meta:'Growth', metric:'96K', mlab:'MAU', d:{t:'▲ 18%',dir:'pos'}, spk:[70,74,79,84,88,92,96]},
+      ]},
+    rail:{
+      ai:{body:`MAU crossed <b>1.24M</b> (<span class="pos">+9.0%</span>), driven by <b>Referral</b> (+18%) and <b>Rewards Hub</b> (+11%). <b>Event Center</b> is cooling (<span class="neg">-3%</span>) post-campaign. Feature adoption climbed to 63% (+4pt) but D7 retention (24%) still trails target — onboarding is the next lever.`},
+      dash:{title:'Product dashboards', items:[
+        {t:'Adoption funnel', m:'Updated 12m ago', ic:'funnel'},
+        {t:'Retention cohort', m:'Updated 1h ago', ic:'users'},
+        {t:'Feature usage', m:'Updated 3h ago', ic:'chart'},
+      ]},
+      qa:[{t:'Build funnel report',ic:'plus'},{t:'Export cohort CSV',ic:'down'},{t:'Share to product team',ic:'share'}],
+    },
+  },
+};
+
+/* ---------- explore-by-data-type tiles (constant, light) ---------- */
+const TILES=[
+  {ic:'money', t:'Revenue', m:'Gross booking, ARPPU'},
+  {ic:'users', t:'Users', m:'DAU / MAU, new users'},
+  {ic:'gauge', t:'Engagement', m:'Sessions, playtime'},
+  {ic:'money', t:'Payments', m:'Funnel, refunds'},
+  {ic:'chart', t:'Retention', m:'D1 / D7 / D30 cohorts'},
+  {ic:'spark', t:'Events', m:'Campaigns, LiveOps'},
+];
+
+/* ======================= RENDER ======================= */
+function chartHtml(c){
+  let inner='';
+  if(c.body==='donut'){
+    inner=`<div class="chart-body">${donut(c.donut,c.center[0],c.center[1])}
+      <div class="legend">${c.legend.map(l=>`<div class="lg"><span class="sw" style="background:${l.sw}"></span><span class="ll">${l.ll}</span>${l.lv?`<span class="lv" style="margin-left:auto">${l.lv}</span>`:''}</div>`).join('')}</div></div>`;
+  } else if(c.body==='grouped'){
+    inner=`<div style="display:flex;gap:16px;justify-content:flex-end;margin-bottom:6px;font-size:11.5px">
+        ${c.legend.map(l=>`<span class="lg" style="display:inline-flex;align-items:center;gap:6px"><span class="sw" style="width:10px;height:10px;border-radius:3px;background:${l.sw}"></span>${l.ll}</span>`).join('')}</div>
+      ${groupedBars(c.labels,c.a,c.b,c.ca,c.cb)}`;
+  } else if(c.body==='vbars'){
+    inner=vBars(c.labels,c.vals,c.color,c.fmt);
+  } else if(c.body==='hbars'){
+    inner=hBars(c.items,c.color,c.fmt);
+  } else if(c.body==='line'){
+    inner=lineChart(c.labels,c.vals,c.color);
+  }
+  return `<div class="chart-card"><h4>${c.title}<span class="ct-sub">${c.sub||''}</span></h4>${inner}</div>`;
+}
+
+function itemCardHtml(card, kind){
+  if(kind==='watchlist'){
+    return `<div class="item-card">
+      <div class="thumb"><span class="tlab">${card.thumb}</span></div>
+      <div class="ic-body">
+        <div class="ic-title">${card.title}</div>
+        <div class="ic-meta">${card.meta}</div>
+        <div class="ic-foot"><span class="ic-metric">${card.metric}</span><span class="ic-metriclab">${card.mlab}</span>${deltaHtml(card.d)}</div>
+        <div class="wl-break">${card.breakHtml}</div>
+      </div></div>`;
+  }
+  const rank = card.rank ? `<span class="rank">${card.rank}</span>` : '';
+  const share = card.share ? `<span class="share">${card.share}</span>` : '';
+  const sp = card.spk ? spark(card.spk, card.d.dir==='neg'?'#ff4d4f':'#52c41a') : '';
+  return `<div class="item-card">
+    <div class="thumb">${rank}${share}<span class="tlab">${card.thumb}</span>${sp}</div>
+    <div class="ic-body">
+      <div class="ic-title">${card.title}</div>
+      <div class="ic-meta">${card.meta}</div>
+      <div class="ic-foot"><span class="ic-metric">${card.metric}</span>${deltaHtml(card.d)}</div>
+      <div class="ic-metriclab" style="margin-top:2px">${card.mlab}</div>
+    </div></div>`;
+}
+
+function render(role){
+  const R=ROLES[role]||ROLES.game;
+  // chrome
+  document.getElementById('greet').textContent=R.greet;
+  document.getElementById('chipAv').textContent=R.chip.av;
+  document.getElementById('chipName').textContent=R.chip.name;
+  document.getElementById('chipRole').textContent=R.chip.role;
+  document.getElementById('topAv').textContent=R.chip.av;
+  document.title=`Analytics Zone — ${R.chip.name}`;
+
+  const scopeHtml = R.scope.static
+    ? `<span class="scope-pill static">${R.scope.label} · <span class="cnt">${R.scope.cnt}</span></span>`
+    : `<span class="scope-pill">${R.scope.label} ${IC.chev}</span>`;
+
+  const kpiHtml = R.kpis.map(k=>`<div class="kpi">
+      <div class="kpi-label">${k.label}</div>
+      <div class="kpi-value">${k.value}</div>
+      <div class="kpi-foot">${deltaHtml(k.d)}<span class="kpi-sub">${k.sub}</span></div>
+    </div>`).join('');
+
+  const chartsHtml = R.charts.map(chartHtml).join('');
+
+  const railHtml = `
+    <div class="rail-card ai-card">
+      <h4>${IC.spark} AI summary <span class="badge">AI</span></h4>
+      <div class="ai-body">${R.rail.ai.body}</div>
+    </div>
+    <div class="rail-card">
+      <h4>${R.rail.dash.title}</h4>
+      ${R.rail.dash.items.map(d=>`<div class="dash-item"><div class="dic">${IC[d.ic]}</div><div><div class="dt">${d.t}</div><div class="dm">${d.m}</div></div></div>`).join('')}
+    </div>
+    <div class="rail-card">
+      <h4>Quick actions</h4>
+      <div class="qa">${R.rail.qa.map(q=>`<a>${IC[q.ic]}${q.t}</a>`).join('')}</div>
+    </div>`;
+
+  const primaryHtml = `
+    <div class="section">
+      <div class="sec-head">
+        <div class="sec-title">${R.primary.title}<span class="cnt">${R.primary.cnt}</span></div>
+        <div class="sec-link">${R.primary.link} →</div>
+      </div>
+      <div class="card-grid">${R.primary.cards.map(c=>itemCardHtml(c,R.primary.kind)).join('')}</div>
+    </div>`;
+
+  const tilesHtml = `
+    <div class="section">
+      <div class="sec-head"><div class="sec-title">Explore by data type</div></div>
+      <div class="tiles">${TILES.map(t=>`<div class="tile"><div class="ti">${IC[t.ic]}</div><div class="tt">${t.t}</div><div class="tm">${t.m}</div></div>`).join('')}</div>
+    </div>`;
+
+  document.getElementById('content').innerHTML=`
+    <div class="hero-row">
+      <div>
+        <div class="hero-head">
+          <div><div class="hero-title">${R.heroTitle}</div><div class="hero-sub">${R.heroSub}</div></div>
+          ${scopeHtml}
+        </div>
+        <div class="kpi-grid">${kpiHtml}</div>
+        <div class="charts">${chartsHtml}</div>
+      </div>
+      <div class="rail">${railHtml}</div>
+    </div>
+    ${primaryHtml}
+    ${tilesHtml}`;
+}
+
+const params=new URLSearchParams(location.search);
+const role=params.get('role')||'game';
+render(role);
+</script>
+</body>
+</html>

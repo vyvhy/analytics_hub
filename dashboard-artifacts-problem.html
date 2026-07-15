@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Dashboard & Phân quyền — Giải thích đơn giản</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0f172a; --muted:#64748b; --muted2:#94a3b8; --border:#e2e8f0;
+    --blue:#155dfc; --blueBg:#eff6ff; --green:#16a34a; --greenBg:#ecfdf5;
+    --purple:#7c3aed; --purpleBg:#f5f3ff; --red:#dc2626; --redBg:#fef2f2;
+    --amber:#d97706; --amberBg:#fffbeb;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Inter',-apple-system,sans-serif;background:#f8fafc;color:var(--ink);line-height:1.6;font-size:15.5px}
+  .wrap{max-width:880px;margin:0 auto;padding:36px 24px 64px}
+  .head{text-align:center;margin-bottom:6px}
+  .eyebrow{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--blue);background:var(--blueBg);padding:5px 13px;border-radius:999px}
+  h1{font-size:27px;font-weight:800;margin:14px 0 6px;letter-spacing:-.01em}
+  .sub{color:var(--muted);font-size:15px;max-width:600px;margin:0 auto}
+  .sec{background:#fff;border:1px solid var(--border);border-radius:16px;padding:22px 24px;margin-top:18px;box-shadow:0 1px 2px rgba(0,48,109,.05)}
+  .sec-h{display:flex;align-items:center;gap:11px;margin-bottom:12px}
+  .sec-n{width:30px;height:30px;border-radius:9px;background:var(--blue);color:#fff;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .sec-h h2{font-size:19px;font-weight:700;margin:0}
+  p{margin:0 0 10px}
+  .box{border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin:8px 0;background:#fff}
+  .box.blue{border-color:#bfdbfe;background:var(--blueBg)}
+  .box.purple{border-color:#ddd6fe;background:var(--purpleBg)}
+  .box .bt{font-weight:700;font-size:15px;margin-bottom:5px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .box small{color:var(--muted);font-size:13.5px;line-height:1.55}
+  .indent{margin-left:20px;border-left:2px dashed #cbd5e1;padding-left:16px}
+  .chip{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px;background:#f1f5f9;color:#475569}
+  .chip.g{background:var(--blueBg);color:var(--blue)}
+  .chip.t{background:var(--greenBg);color:var(--green)}
+  .flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0}
+  .step{border:1px solid var(--border);border-radius:10px;padding:9px 13px;font-size:13.5px;font-weight:600;background:#fff}
+  .step.q{border-color:#bfdbfe;background:var(--blueBg);color:var(--blue)}
+  .step.ok{border-color:#bbf7d0;background:var(--greenBg);color:var(--green)}
+  .step.no{border-color:#fecaca;background:var(--redBg);color:var(--red)}
+  .chev{color:var(--muted2);font-size:18px;font-weight:700}
+  .callout{border-radius:12px;padding:14px 16px;margin:14px 0;font-size:14.5px;display:flex;gap:11px;align-items:flex-start}
+  .callout .ico{font-size:18px;flex-shrink:0;line-height:1.4}
+  .callout.problem{background:var(--redBg);border:1px solid #fecaca}
+  .callout.problem b{color:var(--red)}
+  .callout.solution{background:var(--greenBg);border:1px solid #bbf7d0}
+  .callout.solution b{color:var(--green)}
+  .callout.note{background:var(--amberBg);border:1px solid #fde68a;color:#92660a}
+  .mock{border:1.5px solid var(--blue);border-radius:14px;overflow:hidden;margin:12px 0;box-shadow:0 8px 24px rgba(21,93,252,.12)}
+  .mock-out{background:var(--blueBg);padding:10px 14px;font-size:13px;font-weight:600;color:var(--blue);border-bottom:1px solid #bfdbfe}
+  .mock-in{padding:16px}
+  .dd{border:1px solid var(--border);border-radius:9px;background:#fff;max-width:340px;overflow:hidden}
+  .dd-h{padding:9px 13px;font-size:13.5px;font-weight:600;background:#f8fafc;border-bottom:1px solid var(--border);display:flex;justify-content:space-between}
+  .dd-i{padding:10px 13px;font-size:14px;display:flex;align-items:center;gap:8px;border-bottom:1px solid #f1f5f9}
+  .dd-i:last-child{border-bottom:none}
+  .dd-i.off{color:var(--muted2)}
+  .pill-ok{margin-left:auto;font-size:11.5px;font-weight:700;color:var(--green)}
+  .pill-lock{margin-left:auto;font-size:11.5px;font-weight:700;color:var(--muted2)}
+  table.ex{width:100%;border-collapse:collapse;font-size:14px;margin:10px 0}
+  table.ex th,table.ex td{border:1px solid var(--border);padding:10px 12px;text-align:left}
+  table.ex th{background:#f8fafc;color:var(--muted);font-weight:600;font-size:13px}
+  table.ex td b{color:var(--green)}
+  .cmp{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px}
+  @media(max-width:620px){.cmp{grid-template-columns:1fr}}
+  .cmp .col{border:1px solid var(--border);border-radius:12px;padding:14px 16px}
+  .cmp .col.old{background:#fafafa}
+  .cmp .col.new{border-color:#bbf7d0;background:var(--greenBg)}
+  .cmp h3{font-size:14.5px;margin:0 0 8px;font-weight:700}
+  .cmp ul{margin:0;padding-left:18px;font-size:14px;color:#334155}
+  .cmp li{margin:5px 0}
+  .formula{margin:10px 0;padding:13px 16px;background:#fff;border:1px solid #bbf7d0;border-radius:10px;font-weight:700;text-align:center;font-size:15px}
+  .qlist{margin:0;padding-left:18px;font-size:14.5px;color:#334155;line-height:1.8}
+  .foot{text-align:center;color:var(--muted2);font-size:12.5px;margin-top:28px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="head">
+    <span class="eyebrow">📊 Analytics · Nexus</span>
+    <h1>Dashboard &amp; Phân quyền</h1>
+    <p class="sub">Giải thích đơn giản: dashboard đang được sắp xếp thế nào, ai được xem, vấn đề gặp phải, và hướng giải.</p>
+  </div>
+
+  <!-- 1 -->
+  <div class="sec">
+    <div class="sec-h"><span class="sec-n">1</span><h2>Dashboard đang được sắp xếp thế nào</h2></div>
+    <p>Mỗi dashboard có thể là biểu đồ nhúng (Tableau) hoặc tự dựng. Chúng được xếp vào <b>2 chỗ</b>:</p>
+
+    <div class="box blue">
+      <div class="bt">🎮 Dashboard theo Game</div>
+      <small>Có các <b>nhóm</b> (folder). Mỗi nhóm <b>gắn được nhiều game</b>. Trong nhóm tạo dashboard rồi <b>dán tag</b> để dễ tìm/lọc.</small>
+      <div class="indent" style="margin-top:10px">
+        <div class="box">
+          <div class="bt">📁 Một nhóm <span style="color:var(--muted2);font-weight:500">gắn với</span> <span class="chip g">Game A</span><span class="chip g">Game B</span> …</div>
+          <small>→ trong nhóm: dashboard + <span class="chip t">tag</span></small>
+        </div>
+      </div>
+    </div>
+
+    <div class="box purple">
+      <div class="bt">🌐 Dashboard chung (không gắn game cụ thể)</div>
+      <small>Không có nhóm, không gắn game → chỉ <b>dán tag</b>.</small>
+    </div>
+
+    <div class="callout note"><span class="ico">📌</span><div><b>Điểm quan trọng:</b> một nhóm <b>gắn được NHIỀU game cùng lúc</b> — không bị giới hạn chỉ 1 game.</div></div>
+  </div>
+
+  <!-- 2 -->
+  <div class="sec">
+    <div class="sec-h"><span class="sec-n">2</span><h2>Ai được xem? — Xin quyền qua team Home</h2></div>
+    <p>Quyền xem <b>không tự cấp</b> ở đây. Ai muốn xem phải <b>xin quyền bên team Home</b>; được duyệt mới vào xem được.</p>
+    <div class="flow">
+      <span class="step">Muốn xem</span><span class="chev">→</span>
+      <span class="step q">Chọn game + tag</span><span class="chev">→</span>
+      <span class="step">Khớp với cấu hình?</span>
+    </div>
+    <div class="flow">
+      <span class="step ok">✓ Khớp → được xem</span>
+      <span class="step no">✗ Không khớp → không xem được</span>
+    </div>
+    <div class="callout note"><span class="ico">🔑</span><div><b>Nói gọn:</b> quyền được cấp theo cặp <b>“game + tag”</b>. Ai có đúng cặp đó thì xem được.</div></div>
+  </div>
+
+  <!-- 3 -->
+  <div class="sec">
+    <div class="sec-h"><span class="sec-n">3</span><h2>Vấn đề</h2></div>
+    <p>Hiện mỗi dashboard là <b>một trang cố định</b>, và quyền chỉ là “được xem trang đó hay không”. Cái <b>chưa làm được</b> là:</p>
+    <div class="callout problem"><span class="ico">⚠️</span><div>
+      Một dashboard mà <b>bên trong có ô chọn game</b> (xem được nhiều game), và <b>mỗi người chỉ thấy những game mình được phép</b>.
+      <br>→ tức là <b>phân quyền tới từng game ngay trong một dashboard dùng chung</b> — hiện chưa có.
+    </div></div>
+  </div>
+
+  <!-- 4 -->
+  <div class="sec">
+    <div class="sec-h"><span class="sec-n">4</span><h2>Hướng giải — Dashboard có “ô chọn game”</h2></div>
+    <p>Làm <b>một dashboard duy nhất</b>: bên trong có <b>ô chọn game</b>, và <b>mỗi người chỉ thấy game mình được cấp quyền</b>.</p>
+
+    <div class="mock">
+      <div class="mock-out">🏷️ Một dashboard chung (xem được nhiều game)</div>
+      <div class="mock-in">
+        <div style="font-size:13px;color:var(--muted);margin-bottom:8px;font-weight:600">Ô chọn game bên trong — quyền áp lên từng dòng:</div>
+        <div class="dd">
+          <div class="dd-h"><span>Chọn game</span><span style="color:var(--muted2)">▾</span></div>
+          <div class="dd-i">🎮 Kiếm Thế Origin <span class="pill-ok">✓ được phép</span></div>
+          <div class="dd-i">🎮 JX1 Công Thành Chiến <span class="pill-ok">✓ được phép</span></div>
+          <div class="dd-i off">🔒 Võ Lâm Truyền Kỳ <span class="pill-lock">ẩn / khóa</span></div>
+        </div>
+      </div>
+    </div>
+
+    <p style="margin-top:14px"><b>Ví dụ:</b> cùng <b>một</b> dashboard (có 3 game), 2 người quyền khác nhau:</p>
+    <table class="ex">
+      <thead><tr><th>Người dùng</th><th>Được team Home cấp</th><th>→ Trong ô chọn game thấy</th></tr></thead>
+      <tbody>
+        <tr><td><b style="color:var(--ink)">Anh A</b></td><td>Kiếm Thế Origin, JX1</td><td><b>Kiếm Thế Origin, JX1</b> &nbsp;(Võ Lâm ẩn)</td></tr>
+        <tr><td><b style="color:var(--ink)">Chị B</b></td><td>Võ Lâm Truyền Kỳ</td><td><b>Võ Lâm Truyền Kỳ</b> &nbsp;(2 game kia ẩn)</td></tr>
+      </tbody>
+    </table>
+    <div class="callout solution"><span class="ico">✅</span><div>Cùng <b>một</b> dashboard, nhưng <b>mỗi người thấy danh sách game khác nhau</b> tùy quyền — không cần tạo nhiều bản riêng.</div></div>
+  </div>
+
+  <!-- 5: MCP -->
+  <div class="sec">
+    <div class="sec-h"><span class="sec-n">5</span><h2>Live artifact lấy số liệu qua MCP</h2></div>
+    <p>Dashboard có thể là: biểu đồ nhúng (Tableau), tự dựng (Builder), hoặc <b>“live artifact”</b> — một trang tự code (vibe-code). Cái đặc biệt của live artifact:</p>
+    <div class="callout solution"><span class="ico">⚡</span><div><b>Live artifact tự gọi số liệu qua MCP</b> — kho công cụ dữ liệu dùng chung của GDS (DAU, doanh thu, retention… theo game). Nó lấy số liệu trực tiếp, không cần làm sẵn từng bản tĩnh.</div></div>
+    <div class="flow">
+      <span class="step q">User chọn game</span><span class="chev">→</span>
+      <span class="step">Live artifact gọi MCP đúng game đó</span><span class="chev">→</span>
+      <span class="step">MCP trả số liệu</span><span class="chev">→</span>
+      <span class="step ok">Vẽ biểu đồ</span>
+    </div>
+    <div class="callout problem"><span class="ico">🛡️</span><div><b>Lưu ý an toàn:</b> ẩn game trong ô chọn mới chỉ là phần <b>nhìn</b> (UX). <b>MCP / Backend cũng phải kiểm tra quyền khi trả số liệu</b> — để không ai “lách” lấy data của game mình không được phép.</div></div>
+  </div>
+
+  <!-- 5 -->
+  <div class="sec">
+    <div class="sec-h"><span class="sec-n">6</span><h2>Dashboard này để vào folder nào?</h2></div>
+    <div class="callout solution"><span class="ico">🎉</span><div><b>Tin tốt: không cần tạo loại folder mới.</b> Vì một nhóm vốn đã <b>gắn được nhiều game</b> → chỉ cần bỏ dashboard vào <b>một nhóm chứa sẵn các game đó</b>.</div></div>
+
+    <p>Việc <b>cần làm thêm</b> chỉ là quy tắc hiển thị ô chọn game:</p>
+    <div class="formula">Ô chọn game = <span style="color:var(--blue)">game của nhóm</span> &nbsp;giao với&nbsp; <span style="color:var(--blue)">game người đó được cấp</span></div>
+
+    <div class="cmp">
+      <div class="col old">
+        <h3>❌ Cách làm hiện tại</h3>
+        <ul>
+          <li>Một dashboard chỉ xem cố định</li>
+          <li>Nhiều game → phải tạo nhiều bản</li>
+          <li>Không phân quyền theo từng game trong cùng 1 trang</li>
+        </ul>
+      </div>
+      <div class="col new">
+        <h3>✅ Dashboard có ô chọn game</h3>
+        <ul>
+          <li>Một dashboard, đặt trong nhóm nhiều game (đã có sẵn)</li>
+          <li>Có ô chọn game ngay trong trang</li>
+          <li>Mỗi người chỉ thấy game mình được phép</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout note"><span class="ico">💡</span><div><b>Tóm 1 câu:</b> Nhóm/folder lo việc “xếp ở đâu, gồm những game nào” (đã làm được); còn <b>việc lọc game theo quyền từng người</b> nằm ở ô chọn game — đây là phần mới cần xây.</div></div>
+  </div>
+
+  <!-- 6 -->
+  <div class="sec">
+    <div class="sec-h"><span class="sec-n">7</span><h2>Cần hỏi/chốt với team Home</h2></div>
+    <ul class="qlist">
+      <li>Team Home có thể trả về <b>danh sách game mà người dùng được cấp</b> không, để dashboard tự lọc ô chọn game?</li>
+      <li>Game <b>không được phép</b> thì nên <b>ẩn hẳn</b>, hay <b>hiện-nhưng-khóa</b> (kèm nút “Xin quyền”)?</li>
+      <li>Khi <b>live artifact gọi MCP</b>: MCP có <b>tự kiểm tra quyền theo game</b> của người dùng khi trả số liệu không (không chỉ dựa vào UI ẩn)?</li>
+      <li>Loại dashboard “có ô chọn game” này có cần <b>đánh dấu riêng</b> để hệ thống nhận biết và áp quy tắc lọc không?</li>
+    </ul>
+  </div>
+
+  <div class="foot">Tóm tắt nội bộ · Analytics Zone (Nexus)</div>
+</div>
+</body>
+</html>

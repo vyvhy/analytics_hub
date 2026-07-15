@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Set up your Analytics Hub — W2 Centered card</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --orange:#F05A22; --orange-hover:#F3743F; --orange-pressed:#D8410F; --orange-tint:#FDEAE3;
+    --ink:#1f1f1f; --muted:#595959; --muted-2:#8a8f98;
+    --border:#d9d9d9; --border-2:#f0f0f0; --hair:#ececec;
+    --app-bg:#f5f5f5; --card:#fff; --pos:#52c41a; --neg:#ff4d4f; --teal:#0891b2;
+    --r-sm:8px; --r-md:10px; --r-lg:12px;
+    --shadow:0 1px 2px rgba(0,0,0,.04), 0 8px 28px rgba(0,0,0,.10);
+    --shadow-sm:0 1px 2px rgba(0,0,0,.05);
+    --font:"Inter","IBM Plex Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;height:100%;}
+  body{
+    font-family:var(--font); color:var(--ink); background:var(--app-bg);
+    -webkit-font-smoothing:antialiased; overflow:hidden;
+    font-feature-settings:"tnum" 0;
+  }
+  .tnum{font-variant-numeric:tabular-nums; font-feature-settings:"tnum" 1;}
+
+  /* ===== Home background (placeholder, blurred while wizard open) ===== */
+  .home{
+    position:fixed; inset:0; display:flex; background:var(--app-bg);
+    filter:blur(3px) saturate(.9); transform:scale(1.01);
+    transition:filter .5s ease, transform .5s ease;
+  }
+  body.done .home{filter:none; transform:none;}
+
+  .h-side{
+    width:216px; flex:0 0 216px; background:var(--card); border-right:1px solid var(--hair);
+    display:flex; flex-direction:column; padding:16px 12px; gap:6px;
+  }
+  .h-brand{display:flex; align-items:center; gap:9px; padding:6px 8px 14px;}
+  .h-logo{width:26px; height:26px; border-radius:7px; background:var(--orange); display:flex; align-items:center; justify-content:center;}
+  .h-brand b{font-size:14px; font-weight:600; letter-spacing:-.01em;}
+  .h-nav{height:32px; border-radius:var(--r-sm); display:flex; align-items:center; gap:10px; padding:0 10px; color:var(--muted); font-size:13px;}
+  .h-nav.active{background:var(--orange-tint); color:var(--orange-pressed); font-weight:600;}
+  .h-nav .dot{width:15px;height:15px;border-radius:4px;background:currentColor;opacity:.45;}
+  .h-nav.active .dot{opacity:.9;}
+
+  .h-main{flex:1; display:flex; flex-direction:column; min-width:0;}
+  .h-top{height:56px; border-bottom:1px solid var(--hair); background:var(--card); display:flex; align-items:center; justify-content:space-between; padding:0 24px;}
+  .h-greet{font-size:15px; font-weight:600;}
+  .h-greet span{color:var(--muted); font-weight:400;}
+  .h-avatar{width:30px;height:30px;border-radius:50%; background:var(--teal); color:#fff; font-weight:600; font-size:13px; display:flex; align-items:center; justify-content:center;}
+  .h-body{flex:1; padding:22px 24px; overflow:hidden;}
+  .h-grid{display:grid; grid-template-columns:repeat(12,1fr); gap:16px;}
+  .h-card{background:var(--card); border:1px solid var(--hair); border-radius:var(--r-lg); padding:14px 16px; min-height:96px;}
+  .h-card h4{margin:0 0 12px; font-size:12px; font-weight:600; color:var(--muted); letter-spacing:.02em; text-transform:uppercase;}
+  .ph{background:linear-gradient(90deg,#f0f0f0,#f5f5f5); border-radius:6px;}
+  .h-kpis{display:flex; gap:14px;}
+  .h-kpi{flex:1;}
+  .h-kpi .v{font-size:20px; font-weight:700; letter-spacing:-.02em;}
+  .h-kpi .l{font-size:11px; color:var(--muted-2); margin-top:2px;}
+  .h-kpi .up{color:var(--pos); font-size:11px; font-weight:600;}
+  .bars{display:flex; align-items:flex-end; gap:8px; height:52px;}
+  .bars i{flex:1; background:var(--orange-tint); border-radius:4px 4px 0 0; display:block;}
+  .lead-row{display:flex; align-items:center; gap:10px; padding:6px 0; border-bottom:1px solid var(--border-2);}
+  .lead-row:last-child{border-bottom:0;}
+  .lead-row .rk{width:16px; color:var(--muted-2); font-size:12px; font-weight:600;}
+  .lead-row .nm{flex:1; height:9px; border-radius:5px;}
+  .lead-row .mt{width:44px; height:9px; border-radius:5px; background:#eee;}
+  .pin-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .pin-cell{border:1px solid var(--border-2); border-radius:var(--r-sm); padding:10px; display:flex; flex-direction:column; gap:8px;}
+  .pin-cell .t{height:8px; width:70%; border-radius:5px; background:#eee;}
+  .pin-cell .g{height:30px; border-radius:5px;}
+
+  /* ===== Backdrop + wizard ===== */
+  .backdrop{
+    position:fixed; inset:0; background:rgba(31,31,31,.32);
+    display:flex; align-items:center; justify-content:center; padding:32px;
+    transition:opacity .45s ease, visibility .45s ease;
+  }
+  body.done .backdrop{opacity:0; visibility:hidden;}
+
+  .wiz{
+    width:100%; max-width:720px; background:var(--card); border:1px solid var(--border);
+    border-radius:var(--r-lg); box-shadow:var(--shadow); overflow:hidden;
+    display:flex; flex-direction:column; max-height:calc(100vh - 64px);
+    transform:translateY(0) scale(1); opacity:1;
+    transition:transform .45s cubic-bezier(.4,0,.2,1), opacity .4s ease;
+  }
+  body.done .wiz{transform:translateY(10px) scale(.94); opacity:0;}
+
+  /* header */
+  .wiz-head{padding:16px 24px 0;}
+  .wiz-label{display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;}
+  .wiz-brand{display:flex; align-items:center; gap:9px; font-size:13px; font-weight:600; color:var(--ink);}
+  .wiz-brand .h-logo{width:22px;height:22px;border-radius:6px;}
+  .wiz-step{font-size:12px; color:var(--muted-2); font-weight:500;}
+  .bar{height:4px; background:var(--border-2); border-radius:4px; overflow:hidden;}
+  .bar > i{display:block; height:100%; width:33.33%; background:var(--orange); border-radius:4px; transition:width .4s cubic-bezier(.4,0,.2,1);}
+
+  /* body */
+  .wiz-body{padding:22px 24px 4px; overflow-y:auto;}
+  .step-title{font-size:19px; font-weight:700; letter-spacing:-.02em; margin:0 0 4px;}
+  .step-help{font-size:13px; color:var(--muted); margin:0 0 18px; line-height:1.5;}
+
+  /* option cards (step 1) */
+  .opts{display:flex; flex-direction:column; gap:10px;}
+  .opt{
+    display:flex; align-items:center; gap:16px; text-align:left; width:100%;
+    background:var(--card); border:1px solid var(--border); border-radius:var(--r-md);
+    padding:14px 16px; cursor:pointer; transition:border-color .15s, background .15s, box-shadow .15s;
+    font-family:inherit; color:var(--ink);
+  }
+  .opt:hover{border-color:var(--muted-2);}
+  .opt:focus-visible{outline:2px solid var(--orange); outline-offset:2px;}
+  .opt.sel{border-color:var(--orange); background:var(--orange-tint);}
+  .opt .diagram{flex:0 0 96px; height:60px; border-radius:var(--r-sm); border:1px solid var(--hair); background:#fafafa; overflow:hidden;}
+  .opt.sel .diagram{border-color:#f6c9b6;}
+  .opt .oc{flex:1; min-width:0;}
+  .opt .ot{font-size:14px; font-weight:600; display:flex; align-items:center; gap:8px;}
+  .opt .od{font-size:12.5px; color:var(--muted); margin-top:3px; line-height:1.45;}
+  .opt.sel .od{color:#8a4a30;}
+  .opt .ico{flex:0 0 20px; color:var(--muted-2);}
+  .opt.sel .ico{color:var(--orange-pressed);}
+  .check{
+    flex:0 0 20px; width:20px; height:20px; border-radius:50%; border:1.5px solid var(--border);
+    display:flex; align-items:center; justify-content:center; color:#fff; transition:.15s;
+  }
+  .opt.sel .check{background:var(--orange); border-color:var(--orange);}
+  .opt:not(.sel) .check svg{display:none;}
+
+  /* checklist grid (step 2) */
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .chk{
+    display:flex; align-items:flex-start; gap:11px; padding:11px 12px; border:1px solid var(--border);
+    border-radius:var(--r-md); cursor:pointer; background:var(--card); transition:.15s; font-family:inherit; text-align:left; color:var(--ink);
+  }
+  .chk:hover{border-color:var(--muted-2);}
+  .chk:focus-visible{outline:2px solid var(--orange); outline-offset:2px;}
+  .chk.sel{border-color:var(--orange); background:var(--orange-tint);}
+  .chk .box{flex:0 0 18px; width:18px; height:18px; border-radius:5px; border:1.5px solid var(--border); display:flex; align-items:center; justify-content:center; color:#fff; margin-top:1px; transition:.15s;}
+  .chk.sel .box{background:var(--orange); border-color:var(--orange);}
+  .chk:not(.sel) .box svg{display:none;}
+  .chk .cx{min-width:0;}
+  .chk .ct{font-size:13px; font-weight:600; display:flex; align-items:center; gap:6px;}
+  .chk .cd{font-size:11.5px; color:var(--muted); margin-top:2px; line-height:1.4;}
+  .chk.sel .cd{color:#8a4a30;}
+  .rec-tag{font-size:9.5px; font-weight:700; letter-spacing:.03em; color:var(--orange-pressed); background:#fff; border:1px solid #f6c9b6; padding:1px 5px; border-radius:100px; text-transform:uppercase;}
+
+  /* start items (step 3) */
+  .list{display:flex; flex-direction:column; gap:8px;}
+  .row{
+    display:flex; align-items:center; gap:13px; padding:11px 14px; border:1px solid var(--border);
+    border-radius:var(--r-md); background:var(--card); transition:.15s;
+  }
+  .row.sel{border-color:var(--orange); background:var(--orange-tint);}
+  .row .thumb{flex:0 0 38px; height:38px; border-radius:var(--r-sm); background:#eef0f2; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:14px; color:var(--muted); border:1px solid var(--hair);}
+  .row .rc{flex:1; min-width:0;}
+  .row .rt{display:block; font-size:13.5px; font-weight:600;}
+  .row .rd{display:block; font-size:11.5px; color:var(--muted-2); margin-top:2px;}
+  .row.sel .rd{color:#8a4a30;}
+  .btn-toggle{
+    flex:0 0 auto; font-family:inherit; font-size:12px; font-weight:600; padding:6px 13px; border-radius:100px;
+    border:1px solid var(--border); background:var(--card); color:var(--ink); cursor:pointer; transition:.15s; white-space:nowrap;
+  }
+  .btn-toggle:hover{border-color:var(--muted-2);}
+  .btn-toggle:focus-visible{outline:2px solid var(--orange); outline-offset:2px;}
+  .row.sel .btn-toggle{background:var(--orange); border-color:var(--orange); color:#fff;}
+  .btn-toggle.ghost{color:var(--muted); border-style:dashed;}
+
+  /* footer */
+  .wiz-foot{
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    padding:16px 24px; border-top:1px solid var(--hair); margin-top:14px;
+  }
+  .foot-right{display:flex; align-items:center; gap:10px;}
+  .btn{font-family:inherit; font-size:13.5px; font-weight:600; border-radius:var(--r-sm); padding:9px 18px; cursor:pointer; border:1px solid transparent; transition:.15s;}
+  .btn:focus-visible{outline:2px solid var(--orange); outline-offset:2px;}
+  .btn-primary{background:var(--orange); color:#fff;}
+  .btn-primary:hover{background:var(--orange-hover);}
+  .btn-primary:active{background:var(--orange-pressed);}
+  .btn-ghost{background:var(--card); border-color:var(--border); color:var(--ink);}
+  .btn-ghost:hover{border-color:var(--muted-2);}
+  .btn-ghost[disabled]{opacity:.4; cursor:not-allowed;}
+  .btn-text{background:none; border:none; color:var(--muted); font-family:inherit; font-size:13px; font-weight:500; cursor:pointer; padding:8px 4px;}
+  .btn-text:hover{color:var(--ink);}
+  .btn-text:focus-visible{outline:2px solid var(--orange); outline-offset:2px; border-radius:4px;}
+
+  .hint{font-size:12px; color:var(--muted-2);}
+
+  /* toast on done */
+  .toast{
+    position:fixed; left:50%; bottom:28px; transform:translateX(-50%) translateY(12px);
+    background:var(--ink); color:#fff; font-size:13px; font-weight:500; padding:11px 18px; border-radius:100px;
+    box-shadow:var(--shadow); display:flex; align-items:center; gap:9px; opacity:0; visibility:hidden;
+    transition:opacity .4s ease, transform .4s ease, visibility .4s; z-index:50;
+  }
+  body.done .toast{opacity:1; visibility:visible; transform:translateX(-50%) translateY(0); transition-delay:.35s;}
+  .toast .tick{width:16px;height:16px;border-radius:50%;background:var(--pos);display:flex;align-items:center;justify-content:center;}
+
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);}
+</style>
+</head>
+<body>
+
+<!-- ============ HOME BACKGROUND (placeholder) ============ -->
+<div class="home" aria-hidden="true">
+  <aside class="h-side">
+    <div class="h-brand">
+      <div class="h-logo">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>
+      </div>
+      <b>Analytics Hub</b>
+    </div>
+    <div class="h-nav active"><span class="dot"></span>Home</div>
+    <div class="h-nav"><span class="dot"></span>Dashboards</div>
+    <div class="h-nav"><span class="dot"></span>Data Apps</div>
+    <div class="h-nav"><span class="dot"></span>GDS Workspace</div>
+    <div class="h-nav"><span class="dot"></span>Data Wiki</div>
+  </aside>
+  <div class="h-main">
+    <div class="h-top">
+      <div class="h-greet">Good morning, <span>Linh</span></div>
+      <div class="h-avatar">L</div>
+    </div>
+    <div class="h-body">
+      <div class="h-grid" id="homeGrid"><!-- filled by JS on finish --></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ WIZARD ============ -->
+<div class="backdrop">
+  <section class="wiz" role="dialog" aria-modal="true" aria-labelledby="stepTitle">
+    <header class="wiz-head">
+      <div class="wiz-label">
+        <div class="wiz-brand">
+          <div class="h-logo">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>
+          </div>
+          Set up your Analytics Hub
+        </div>
+        <div class="wiz-step" id="stepCounter">Step 1 of 3</div>
+      </div>
+      <div class="bar"><i id="barFill"></i></div>
+    </header>
+
+    <div class="wiz-body">
+      <h2 class="step-title" id="stepTitle"></h2>
+      <p class="step-help" id="stepHelp"></p>
+      <div id="stepContent"></div>
+    </div>
+
+    <footer class="wiz-foot">
+      <button class="btn-text" id="skipBtn">Skip for now</button>
+      <div class="foot-right">
+        <span class="hint" id="selHint"></span>
+        <button class="btn btn-ghost" id="backBtn" disabled>Back</button>
+        <button class="btn btn-primary" id="nextBtn">Next</button>
+      </div>
+    </footer>
+  </section>
+</div>
+
+<div class="toast"><span class="tick"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span>Your Home is ready</div>
+
+<script>
+"use strict";
+(function(){
+  // ---------- SVG helpers ----------
+  var CHECK = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>';
+
+  // role mini-diagrams (placeholders)
+  var DIA = {
+    work: '<svg width="96" height="60" viewBox="0 0 96 60"><rect x="10" y="10" width="76" height="18" rx="3" fill="#f6c9b6"/><rect x="10" y="34" width="35" height="16" rx="3" fill="#eef0f2"/><rect x="51" y="34" width="35" height="16" rx="3" fill="#eef0f2"/></svg>',
+    oversee: '<svg width="96" height="60" viewBox="0 0 96 60"><rect x="10" y="12" width="76" height="7" rx="3" fill="#eef0f2"/><rect x="10" y="24" width="60" height="7" rx="3" fill="#f6c9b6"/><rect x="10" y="36" width="68" height="7" rx="3" fill="#eef0f2"/><rect x="10" y="48" width="48" height="6" rx="3" fill="#eef0f2"/></svg>',
+    none: '<svg width="96" height="60" viewBox="0 0 96 60"><rect x="10" y="10" width="35" height="18" rx="3" fill="#eef0f2"/><rect x="51" y="10" width="35" height="18" rx="3" fill="#f6c9b6"/><rect x="10" y="34" width="35" height="16" rx="3" fill="#f6c9b6"/><rect x="51" y="34" width="35" height="16" rx="3" fill="#eef0f2"/></svg>'
+  };
+  var ICON = {
+    work: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M7 12h3M8.5 10.5v3M15 11h.01M18 13h.01"/></svg>',
+    oversee: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
+    none: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>'
+  };
+
+  // ---------- data ----------
+  var ROLES = [
+    {id:"work",    title:"I work on specific game(s)",  home:"Studio home",    desc:"Your titles' KPIs and dashboards up front. e.g. Game Operator, PM, Data Analyst on a title/studio."},
+    {id:"oversee", title:"I oversee all games",         home:"Portfolio home", desc:"All-games totals, leaderboard and studio splits. e.g. FP&A, GMT, executives."},
+    {id:"none",    title:"I'm not on games",            home:"Non-game home",  desc:"Pin the dashboards you follow — no game KPIs. e.g. Apollo, Analytics, CS, HRA, SRM, Infra."}
+  ];
+
+  // block catalogs per role. rec = recommended (pre-selected)
+  var BLOCKS = {
+    game:[
+      {id:"key",   t:"Key metrics",       d:"Revenue, DAU, retention for your games", rec:true},
+      {id:"port",  t:"Portfolio overview",d:"All-games totals at a glance",           rec:false},
+      {id:"lead",  t:"Games leaderboard", d:"Ranked performance across titles",       rec:false},
+      {id:"int",   t:"Your interest",     d:"Recently viewed and pinned items",       rec:true},
+      {id:"mine",  t:"Your games",        d:"Quick access to titles you work on",     rec:true},
+      {id:"apps",  t:"Data apps",         d:"Live artifacts and mini-tools",          rec:false},
+      {id:"gds",   t:"GDS Workspace",     d:"Ad-hoc queries and notebooks",           rec:false},
+      {id:"ai",    t:"AI summary",        d:"Daily written digest of changes",        rec:true},
+      {id:"wiki",  t:"Data Wiki",         d:"Metric definitions and docs",            rec:false},
+      {id:"blog",  t:"Blog",              d:"Team announcements and posts",           rec:false}
+    ],
+    oversee:[
+      {id:"key",   t:"Key metrics",       d:"Portfolio revenue, DAU, retention",      rec:true},
+      {id:"port",  t:"Portfolio overview",d:"All-games totals and trends",            rec:true},
+      {id:"lead",  t:"Games leaderboard", d:"Ranked performance across titles",       rec:true},
+      {id:"int",   t:"Your interest",     d:"Recently viewed and pinned items",       rec:true},
+      {id:"mine",  t:"Your games",        d:"Titles you follow closely",              rec:false},
+      {id:"apps",  t:"Data apps",         d:"Live artifacts and mini-tools",          rec:false},
+      {id:"gds",   t:"GDS Workspace",     d:"Ad-hoc queries and notebooks",           rec:false},
+      {id:"ai",    t:"AI summary",        d:"Daily written digest of changes",        rec:true},
+      {id:"wiki",  t:"Data Wiki",         d:"Metric definitions and docs",            rec:false},
+      {id:"blog",  t:"Blog",              d:"Team announcements and posts",           rec:false}
+    ],
+    none:[
+      {id:"pin",   t:"Pinned dashboards", d:"Dashboards you follow, front and center",rec:true},
+      {id:"sug",   t:"Suggested dashboards",d:"Recommended for your team",            rec:true},
+      {id:"int",   t:"Your interest",     d:"Recently viewed and pinned items",       rec:true},
+      {id:"apps",  t:"Data apps",         d:"Live artifacts and mini-tools",          rec:false},
+      {id:"wiki",  t:"Data Wiki",         d:"Metric definitions and docs",            rec:false}
+    ]
+  };
+
+  var GAMES = [
+    {id:"nth", nm:"Nghich Thuy Han",   d:"MMORPG · access granted",      access:true},
+    {id:"l2m", nm:"Lineage 2 Mobile",  d:"MMORPG · access granted",      access:true},
+    {id:"jx1", nm:"JX1 Castle Siege",  d:"MMORPG · request access",      access:false},
+    {id:"gun", nm:"Gunny Origin",      d:"Casual · access granted",      access:true},
+    {id:"kto", nm:"Kiem The Origin",   d:"MMORPG · request access",      access:false}
+  ];
+  var DASH = [
+    {id:"dau",  nm:"Apollo DAU & Retention",   d:"Product · updated daily"},
+    {id:"feat", nm:"Apollo Feature Adoption",  d:"Product · updated daily"},
+    {id:"crash",nm:"Crash & Performance",      d:"Infrastructure · realtime"},
+    {id:"csat", nm:"Support Tickets & CSAT",   d:"Customer Support · daily"},
+    {id:"cost", nm:"Cloud Cost Overview",      d:"Infrastructure · weekly"}
+  ];
+
+  // ---------- state ----------
+  var state = { step:1, role:null, blocks:{}, starts:{} };
+
+  var STEPS = [
+    {title:"How do you work with games?", help:"This shapes your entire Home. You can change it later from Customize."},
+    {title:"What do you want on your Home?", help:"We’ve pre-selected a recommended setup for your role. Toggle anything on or off."},
+    {title:"Pick what to start with", help:""}
+  ];
+
+  // ---------- element refs ----------
+  var $ = function(id){return document.getElementById(id);};
+  var content = $("stepContent");
+
+  function catalog(){ return state.role==="oversee" ? BLOCKS.oversee : state.role==="none" ? BLOCKS.none : BLOCKS.game; }
+
+  // seed block defaults from recommended when role chosen
+  function seedBlocks(){
+    state.blocks = {};
+    catalog().forEach(function(b){ state.blocks[b.id] = !!b.rec; });
+  }
+  function seedStarts(){
+    state.starts = {};
+    if(state.role==="none"){ DASH.slice(0,2).forEach(function(d){ state.starts[d.id]=true; }); }
+    else { GAMES.filter(function(g){return g.access;}).slice(0,2).forEach(function(g){ state.starts[g.id]=true; }); }
+  }
+
+  // ---------- renderers ----------
+  function renderStep1(){
+    var html = '<div class="opts">';
+    ROLES.forEach(function(r){
+      var sel = state.role===r.id ? " sel":"";
+      html += '<button type="button" class="opt'+sel+'" data-role="'+r.id+'" role="radio" aria-checked="'+(state.role===r.id)+'">'
+        + '<span class="diagram">'+DIA[r.id]+'</span>'
+        + '<span class="ico">'+ICON[r.id]+'</span>'
+        + '<span class="oc"><span class="ot">'+r.title+'</span>'
+        + '<span class="od">'+r.desc+'</span></span>'
+        + '<span class="check">'+CHECK+'</span>'
+        + '</button>';
+    });
+    html += '</div>';
+    content.innerHTML = html;
+    content.setAttribute("role","radiogroup");
+    Array.prototype.forEach.call(content.querySelectorAll(".opt"), function(el){
+      el.addEventListener("click", function(){
+        var prev = state.role;
+        state.role = el.getAttribute("data-role");
+        if(prev !== state.role){ seedBlocks(); seedStarts(); }
+        renderStep1(); updateChrome();
+      });
+    });
+  }
+
+  function renderStep2(){
+    var cat = catalog();
+    var html = '<div class="grid2">';
+    cat.forEach(function(b){
+      var sel = state.blocks[b.id] ? " sel":"";
+      html += '<button type="button" class="chk'+sel+'" data-b="'+b.id+'" role="checkbox" aria-checked="'+(!!state.blocks[b.id])+'">'
+        + '<span class="box">'+CHECK+'</span>'
+        + '<span class="cx"><span class="ct">'+b.t+ (b.rec?' <span class="rec-tag">Rec</span>':'') +'</span>'
+        + '<span class="cd">'+b.d+'</span></span>'
+        + '</button>';
+    });
+    html += '</div>';
+    content.innerHTML = html;
+    content.removeAttribute("role");
+    Array.prototype.forEach.call(content.querySelectorAll(".chk"), function(el){
+      el.addEventListener("click", function(){
+        var id = el.getAttribute("data-b");
+        state.blocks[id] = !state.blocks[id];
+        el.classList.toggle("sel", state.blocks[id]);
+        el.setAttribute("aria-checked", String(!!state.blocks[id]));
+        updateChrome();
+      });
+    });
+  }
+
+  function renderStep3(){
+    var items = state.role==="none" ? DASH : GAMES;
+    var isDash = state.role==="none";
+    var html = '<div class="list">';
+    items.forEach(function(it){
+      var sel = state.starts[it.id] ? " sel":"";
+      var initials = it.nm.split(" ").slice(0,2).map(function(w){return w[0];}).join("");
+      var label = isDash ? (state.starts[it.id]?"Pinned":"Pin")
+                         : (it.access ? (state.starts[it.id]?"Selected":"Select") : "Request access");
+      var ghost = (!isDash && !it.access && !state.starts[it.id]) ? " ghost":"";
+      html += '<div class="row'+sel+'" data-id="'+it.id+'">'
+        + '<span class="thumb">'+initials+'</span>'
+        + '<span class="rc"><span class="rt">'+it.nm+'</span><span class="rd">'+it.d+'</span></span>'
+        + '<button type="button" class="btn-toggle'+ghost+'" data-id="'+it.id+'">'+label+'</button>'
+        + '</div>';
+    });
+    html += '</div>';
+    content.innerHTML = html;
+    content.removeAttribute("role");
+    Array.prototype.forEach.call(content.querySelectorAll(".btn-toggle"), function(btn){
+      btn.addEventListener("click", function(){
+        var id = btn.getAttribute("data-id");
+        state.starts[id] = !state.starts[id];
+        renderStep3(); updateChrome();
+      });
+    });
+  }
+
+  function renderStep(){
+    var s = STEPS[state.step-1];
+    $("stepTitle").textContent = s.title;
+    var help = s.help;
+    if(state.step===3){
+      help = state.role==="none"
+        ? "Pin a few dashboards to follow. You can add more anytime."
+        : "Select the titles you’ll work with. Request access to any you’re not on yet.";
+    }
+    $("stepHelp").textContent = help;
+    $("stepHelp").style.display = help ? "block":"none";
+    if(state.step===1) renderStep1();
+    else if(state.step===2) renderStep2();
+    else renderStep3();
+    $("stepContent").scrollTop = 0;
+  }
+
+  // ---------- chrome (progress, footer) ----------
+  function updateChrome(){
+    $("stepCounter").textContent = "Step "+state.step+" of 3";
+    $("barFill").style.width = (state.step*33.333)+"%";
+    $("backBtn").disabled = state.step===1;
+    var next = $("nextBtn");
+    next.textContent = state.step===3 ? "Go to my Home" : "Next";
+
+    var hint = "";
+    if(state.step===1){
+      next.disabled = !state.role;
+      next.style.opacity = state.role ? "1":".5";
+      next.style.pointerEvents = state.role ? "auto":"none";
+    } else {
+      next.disabled = false; next.style.opacity = "1"; next.style.pointerEvents = "auto";
+      if(state.step===2){
+        var n = Object.keys(state.blocks).filter(function(k){return state.blocks[k];}).length;
+        hint = n + " block" + (n===1?"":"s") + " selected";
+      } else {
+        var m = Object.keys(state.starts).filter(function(k){return state.starts[k];}).length;
+        hint = m + (state.role==="none" ? (" dashboard"+(m===1?"":"s")+" pinned") : (" game"+(m===1?"":"s")+" selected"));
+      }
+    }
+    $("selHint").textContent = hint;
+  }
+
+  // ---------- home reveal ----------
+  var BLOCK_LABELS = {
+    key:"Key metrics", port:"Portfolio overview", lead:"Games leaderboard", int:"Your interest",
+    mine:"Your games", apps:"Data apps", gds:"GDS Workspace", ai:"AI summary", wiki:"Data Wiki",
+    blog:"Blog", pin:"Pinned dashboards", sug:"Suggested dashboards"
+  };
+  function span(id){
+    if(id==="key"||id==="port") return 6;
+    if(id==="lead"||id==="pin"||id==="int") return 6;
+    return 4;
+  }
+  function bodyFor(id){
+    if(id==="key") return '<div class="h-kpis">'
+      + '<div class="h-kpi"><div class="v tnum">$1.24M</div><div class="l">Revenue (7d)</div><div class="up tnum">+8.2%</div></div>'
+      + '<div class="h-kpi"><div class="v tnum">486K</div><div class="l">DAU</div><div class="up tnum">+3.1%</div></div>'
+      + '<div class="h-kpi"><div class="v tnum">41.6%</div><div class="l">D7 retention</div><div class="up tnum">+1.4%</div></div></div>';
+    if(id==="port") return '<div class="bars">'+[42,66,38,80,54,72,48].map(function(h){return '<i style="height:'+h+'%"></i>';}).join("")+'</div>';
+    if(id==="lead"||id==="sug") return [1,2,3].map(function(n){return '<div class="lead-row"><span class="rk tnum">'+n+'</span><span class="nm ph" style="width:'+(70-n*12)+'%"></span><span class="mt"></span></div>';}).join("");
+    if(id==="pin") return '<div class="pin-grid"><div class="pin-cell"><span class="t"></span><span class="g ph"></span></div><div class="pin-cell"><span class="t"></span><span class="g ph"></span></div></div>';
+    if(id==="ai") return '<div class="ph" style="height:10px;width:92%;margin-bottom:7px"></div><div class="ph" style="height:10px;width:78%;margin-bottom:7px"></div><div class="ph" style="height:10px;width:85%"></div>';
+    return '<div class="ph" style="height:44px"></div>';
+  }
+  function buildHome(){
+    var grid = $("homeGrid");
+    var chosen = catalog().filter(function(b){return state.blocks[b.id];});
+    if(!chosen.length) chosen = catalog().filter(function(b){return b.rec;});
+    grid.innerHTML = chosen.slice(0,6).map(function(b){
+      return '<div class="h-card" style="grid-column:span '+span(b.id)+'"><h4>'+(BLOCK_LABELS[b.id]||b.t)+'</h4>'+bodyFor(b.id)+'</div>';
+    }).join("");
+  }
+
+  function finish(){
+    buildHome();
+    document.body.classList.add("done");
+  }
+
+  // ---------- nav ----------
+  $("nextBtn").addEventListener("click", function(){
+    if(state.step<3){ state.step++; renderStep(); updateChrome(); }
+    else { finish(); }
+  });
+  $("backBtn").addEventListener("click", function(){
+    if(state.step>1){ state.step--; renderStep(); updateChrome(); }
+  });
+  $("skipBtn").addEventListener("click", function(){
+    // recommended setup: default to Studio if none chosen
+    if(!state.role){ state.role="work"; seedBlocks(); seedStarts(); }
+    finish();
+  });
+
+  // ---------- init ----------
+  renderStep(); updateChrome();
+})();
+</script>
+</body>
+</html>

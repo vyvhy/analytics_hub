@@ -1,0 +1,512 @@
+<!doctype html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Analytics Zone — Non-game Home · Direction C (Personal command view)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --primary:#F05A22; --primaryHover:#F3743F; --primaryPressed:#D8410F; --tint:#FDEAE3;
+  --ink:#1f1f1f; --muted:#595959; --muted2:#8a8f98;
+  --border:#d9d9d9; --border2:#f0f0f0; --hair:#ececec;
+  --bg:#f5f5f5; --card:#ffffff; --pos:#52c41a; --neg:#ff4d4f;
+  /* Linh's personal accent */
+  --teal:#0891b2; --tealHover:#0aa2c6; --tealDeep:#066b84; --tealTint:#e6f4f8; --tealBorder:#b7e0ea;
+  --r:12px; --rsm:8px; --sh:0 1px 2px rgba(16,24,40,.05); --sh2:0 4px 16px rgba(16,24,40,.08);
+}
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{font-family:'Inter',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+.app{display:flex;min-height:100vh}
+svg{display:block}
+.num{font-variant-numeric:tabular-nums}
+button{font-family:inherit}
+
+/* ---------- Sidebar ---------- */
+.sidebar{width:230px;flex-shrink:0;background:#fff;border-right:1px solid var(--border);display:flex;flex-direction:column;padding:14px 12px;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:10px;padding:6px 8px 14px}
+.brand .mark{width:30px;height:30px;border-radius:8px;background:var(--primary);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:16px}
+.brand b{font-size:17px;font-weight:700}
+.navcap{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted2);padding:14px 10px 6px}
+.navi{display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:8px;color:var(--muted);font-weight:500;cursor:pointer;border:none;background:none;width:100%;text-align:left;font-size:14px}
+.navi svg{width:18px;height:18px;flex-shrink:0}
+.navi:hover{background:#f5f5f5;color:var(--ink)}
+.navi.active{background:var(--tealTint);color:var(--tealDeep);font-weight:600}
+.navi .pindot{margin-left:auto;width:6px;height:6px;border-radius:50%;background:var(--teal)}
+.grow{flex:1}
+.mechip{display:flex;align-items:center;gap:10px;padding:9px;border-radius:8px;background:#f7fbfc;border:1px solid var(--tealBorder);margin-top:8px}
+.mechip .av{width:32px;height:32px;border-radius:50%;background:var(--teal);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.mechip b{font-size:13px;display:block}
+.mechip small{color:var(--muted);font-size:11.5px;display:block;line-height:1.35}
+
+/* ---------- Main ---------- */
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{position:sticky;top:0;z-index:9;display:flex;align-items:center;gap:16px;background:#fff;border-bottom:1px solid var(--border);padding:11px 24px}
+.greet{font-size:15px;font-weight:700;white-space:nowrap}
+.greet span{color:var(--muted);font-weight:500;font-size:12.5px;display:block;margin-top:1px}
+.search{flex:1;max-width:520px;display:flex;align-items:center;gap:9px;height:38px;padding:0 14px;border:1px solid var(--border);border-radius:9px;background:#fafafa;color:var(--muted2)}
+.search svg{width:16px;height:16px;flex-shrink:0}
+.search input{border:0;background:none;outline:none;font:inherit;font-size:13px;color:var(--ink);width:100%}
+.tb-r{display:flex;align-items:center;gap:10px;margin-left:auto}
+.btn{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 14px;border-radius:9px;font:inherit;font-weight:600;font-size:13px;cursor:pointer;white-space:nowrap}
+.btn svg{width:15px;height:15px}
+.btn-ghost{background:#fff;border:1px solid var(--border);color:var(--ink)}
+.btn-ghost:hover{border-color:var(--muted2);background:#fafafa}
+.btn-primary{background:var(--primary);border:1px solid var(--primary);color:#fff}
+.btn-primary:hover{background:var(--primaryHover);border-color:var(--primaryHover)}
+.btn-teal{background:var(--teal);border:1px solid var(--teal);color:#fff}
+.btn-teal:hover{background:var(--tealHover);border-color:var(--tealHover)}
+.iconbtn{width:38px;height:38px;border:1px solid var(--border);border-radius:9px;background:#fff;display:inline-flex;align-items:center;justify-content:center;color:var(--muted);cursor:pointer;position:relative}
+.iconbtn:hover{border-color:var(--muted2)}
+.iconbtn svg{width:18px;height:18px}
+.iconbtn .badge{position:absolute;top:-5px;right:-5px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--primary);color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid #fff}
+.avatar{width:38px;height:38px;border-radius:50%;background:var(--teal);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+.content{padding:22px 24px 48px;max-width:1210px;margin:0 auto;width:100%}
+
+/* ---------- Command header ---------- */
+.cmdhead{display:flex;align-items:flex-end;gap:16px;margin-bottom:18px}
+.cmdhead .ct{font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--teal);display:flex;align-items:center;gap:7px}
+.cmdhead .ct svg{width:15px;height:15px}
+.cmdhead h1{font-size:22px;font-weight:800;margin:4px 0 0;letter-spacing:-.01em}
+.cmdhead .csub{font-size:13px;color:var(--muted);margin-top:3px}
+.cmdhead .cr{margin-left:auto;display:flex;align-items:center;gap:10px}
+
+/* demo segmented toggle */
+.seg{display:inline-flex;background:#eef0f2;border:1px solid var(--border);border-radius:9px;padding:3px}
+.seg button{border:none;background:none;padding:6px 14px;border-radius:6px;font-size:12.5px;font-weight:600;color:var(--muted);cursor:pointer}
+.seg button.on{background:#fff;color:var(--tealDeep);box-shadow:var(--sh)}
+.seglbl{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted2);margin-right:2px}
+
+/* ---------- KPI strip (signature) ---------- */
+.kwrap{border:1px solid var(--border);border-radius:14px;background:#fff;box-shadow:var(--sh2);overflow:hidden;margin-bottom:18px}
+.kwrap-top{display:flex;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid var(--border2);background:linear-gradient(180deg,#f7fbfc,#fff)}
+.kwrap-top .kt{font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px}
+.kwrap-top .kt svg{width:16px;height:16px;color:var(--teal)}
+.kwrap-top .live{margin-left:auto;font-size:12px;color:var(--muted2);display:inline-flex;align-items:center;gap:6px}
+.kwrap-top .live::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--pos)}
+.kstrip{display:grid;grid-template-columns:repeat(5,1fr)}
+.ktile{position:relative;text-align:left;background:#fff;border:none;border-right:1px solid var(--border2);padding:16px 18px 15px;cursor:pointer;display:flex;flex-direction:column;gap:9px;transition:background .14s}
+.ktile:last-child{border-right:0}
+.ktile::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--teal);opacity:0;transition:opacity .14s}
+.ktile:hover{background:#f7fbfc}
+.ktile:hover::before{opacity:1}
+.ktile .keyb{font-size:11px;font-weight:600;color:var(--muted2);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ktile .kval{font-size:29px;font-weight:800;letter-spacing:-.02em;line-height:1}
+.ktile .kmid{display:flex;align-items:center;gap:8px}
+.ktile .kmetric{font-size:12px;color:var(--muted);font-weight:600}
+.delta{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:700;padding:1px 7px;border-radius:20px}
+.delta svg{width:10px;height:10px}
+.delta.pos{color:#3f9c14;background:#eefbe6}
+.delta.neg{color:#d93a3c;background:#fdecec}
+.ktile .kspark{margin-top:1px}
+
+/* ghost tiles (empty) */
+.gtile{padding:16px 18px 15px;border-right:1px solid var(--border2);display:flex;flex-direction:column;gap:11px}
+.gtile:last-child{border-right:0}
+.gbar{background:#eef0f2;border-radius:6px}
+.gbar.s1{height:9px;width:70%}
+.gbar.s2{height:26px;width:55%}
+.gbar.s3{height:9px;width:45%}
+.gbar.s4{height:16px;width:85%;background:repeating-linear-gradient(135deg,#f0f2f4,#f0f2f4 7px,#eaecee 7px,#eaecee 14px)}
+.gcap{text-align:center;padding:13px;font-size:12.5px;color:var(--muted);border-top:1px solid var(--border2);display:flex;align-items:center;justify-content:center;gap:8px}
+.gcap svg{width:15px;height:15px;color:var(--muted2)}
+
+/* ---------- AI summary ---------- */
+.ai{border:1px solid var(--tealBorder);background:linear-gradient(180deg,#f4fbfd,#fff);border-radius:14px;padding:16px 18px;box-shadow:var(--sh);margin-bottom:22px}
+.ai .ai-h{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--tealDeep);margin-bottom:8px}
+.ai .ai-h svg{width:16px;height:16px}
+.ai .ai-h .tag{margin-left:auto;font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--teal);background:var(--tealTint);border:1px solid var(--tealBorder);padding:2px 8px;border-radius:6px}
+.ai p{margin:0;font-size:13.5px;line-height:1.6;color:#33403f}
+.ai b.up{color:#3f9c14}.ai b.hot{color:#d93a3c}
+.ai .ai-more{margin-top:11px;display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;color:var(--teal);cursor:pointer}
+.ai .ai-more svg{width:13px;height:13px}
+
+/* ---------- section head ---------- */
+.shead{display:flex;align-items:center;gap:10px;margin:0 0 14px}
+.shead h2{font-size:16px;font-weight:700;margin:0}
+.shead .note{font-size:12.5px;color:var(--muted)}
+.shead .link{margin-left:auto;font-size:12.5px;font-weight:600;color:var(--teal);cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.shead .link svg{width:14px;height:14px}
+
+/* ---------- pinned dashboard cards ---------- */
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.dcard{background:#fff;border:1px solid var(--border);border-radius:12px;box-shadow:var(--sh);padding:15px 16px;display:flex;flex-direction:column;gap:12px;cursor:pointer;transition:.14s}
+.dcard:hover{border-color:var(--tealBorder);box-shadow:var(--sh2)}
+.dc-top{display:flex;align-items:flex-start;gap:11px}
+.dc-ico{width:34px;height:34px;border-radius:9px;background:var(--tealTint);color:var(--tealDeep);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.dc-ico svg{width:18px;height:18px}
+.dc-tt{min-width:0}
+.dc-tt b{font-size:14px;font-weight:700;display:block;line-height:1.3}
+.dc-tt small{font-size:12px;color:var(--muted);display:block;margin-top:2px}
+.pinbtn{margin-left:auto;flex-shrink:0;width:30px;height:30px;border-radius:8px;border:1px solid var(--tealBorder);background:var(--tealTint);color:var(--teal);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:.12s}
+.pinbtn svg{width:15px;height:15px}
+.pinbtn:hover{background:#fff;border-color:var(--border)}
+.pinbtn.off{background:#fff;border-color:var(--border);color:var(--muted2)}
+.dc-metric{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;border-top:1px solid var(--border2);padding-top:12px}
+.dc-metric .m-l{display:flex;flex-direction:column;gap:5px}
+.dc-metric .m-lbl{font-size:11px;font-weight:600;color:var(--muted2);text-transform:uppercase;letter-spacing:.03em}
+.dc-metric .m-val{font-size:26px;font-weight:800;letter-spacing:-.02em;line-height:1;display:flex;align-items:baseline;gap:8px}
+.dc-sec{font-size:12px;color:var(--muted)}
+.dc-updated{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted2);margin-top:-2px}
+.dc-updated .dot{width:6px;height:6px;border-radius:50%;background:var(--pos)}
+
+/* add-dashboard card */
+.addcard{border:1.5px dashed var(--border);border-radius:12px;background:#fafafa;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:24px;cursor:pointer;color:var(--muted);min-height:170px;transition:.14s}
+.addcard:hover{border-color:var(--teal);background:#f7fbfc;color:var(--tealDeep)}
+.addcard .plusc{width:40px;height:40px;border-radius:11px;background:#eef0f2;color:var(--muted);display:flex;align-items:center;justify-content:center}
+.addcard:hover .plusc{background:var(--tealTint);color:var(--teal)}
+.addcard .plusc svg{width:20px;height:20px}
+.addcard b{font-size:13.5px;font-weight:700;color:inherit}
+.addcard small{font-size:12px;color:var(--muted2)}
+
+/* ---------- empty state ---------- */
+.empty-prompt{display:flex;align-items:center;gap:20px;border:1px solid var(--border);border-radius:14px;background:#fff;box-shadow:var(--sh);padding:22px 24px;margin-bottom:22px}
+.empty-prompt .ep-ico{width:52px;height:52px;border-radius:13px;background:var(--tealTint);color:var(--tealDeep);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.empty-prompt .ep-ico svg{width:26px;height:26px}
+.empty-prompt h3{font-size:16px;font-weight:700;margin:0}
+.empty-prompt p{font-size:13px;color:var(--muted);margin:4px 0 0;max-width:560px;line-height:1.55}
+.empty-prompt .ep-cta{margin-left:auto;flex-shrink:0}
+
+.suglist{border:1px solid var(--border);border-radius:12px;background:#fff;box-shadow:var(--sh);overflow:hidden}
+.sugrow{display:flex;align-items:center;gap:13px;padding:13px 16px;border-bottom:1px solid var(--border2)}
+.sugrow:last-child{border-bottom:0}
+.sugrow .s-ico{width:36px;height:36px;border-radius:9px;background:#f5f5f5;color:var(--muted);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sugrow .s-ico svg{width:18px;height:18px}
+.sugrow .s-tt b{font-size:13.5px;font-weight:600;display:block}
+.sugrow .s-tt small{font-size:12px;color:var(--muted)}
+.sugrow .s-key{margin-left:auto;text-align:right;min-width:96px}
+.sugrow .s-key b{font-size:15px;font-weight:800}
+.sugrow .s-key small{font-size:11px;color:var(--muted2);display:block}
+.pintog{flex-shrink:0;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 13px;border-radius:8px;border:1px solid var(--teal);background:#fff;color:var(--teal);font-size:12.5px;font-weight:700;cursor:pointer;transition:.12s;white-space:nowrap}
+.pintog svg{width:14px;height:14px}
+.pintog:hover{background:var(--tealTint)}
+.pintog.done{background:var(--teal);color:#fff;border-color:var(--teal)}
+.pintog.done:hover{background:var(--tealHover)}
+
+.hidden{display:none !important}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- ===== Sidebar ===== -->
+  <aside class="sidebar">
+    <div class="brand"><div class="mark">A</div><b>Analytics Zone</b></div>
+    <button class="navi active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>Analytics Home</button>
+    <button class="navi">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>GDS Workspace</button>
+    <button class="navi">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H19a1 1 0 0 1 1 1v16l-6-3-6 3V4"/><path d="M4 4.5V19a1 1 0 0 0 1 1h3"/></svg>My Library
+      <span class="pindot"></span></button>
+    <button class="navi">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3-3"/></svg>Explore</button>
+    <button class="navi">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h9l5 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M8 8h6M8 12h8M8 16h5"/></svg>Data Wiki</button>
+    <div class="navcap">Settings</div>
+    <button class="navi">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1l2-1.5-2-3.4-2.3 1a7 7 0 0 0-1.7-1l-.3-2.5H9.4l-.3 2.5a7 7 0 0 0-1.7 1l-2.3-1-2 3.4 2 1.5a7 7 0 0 0 0 2l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 1.7 1l.3 2.5h5.2l.3-2.5a7 7 0 0 0 1.7-1l2.3 1 2-3.4-2-1.5c.06-.33.1-.66.1-1z"/></svg>Preferences</button>
+    <div class="grow"></div>
+    <div class="mechip"><div class="av">L</div><div><b>Linh Dao</b><small>Product Analyst · Apollo</small></div></div>
+  </aside>
+
+  <!-- ===== Main ===== -->
+  <main class="main">
+    <header class="topbar">
+      <div class="greet">Good morning, Linh<span>Apollo · Product team</span></div>
+      <div class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3-3"/></svg>
+        <input placeholder="Search dashboards, metrics, datasets — or ask a question…">
+      </div>
+      <div class="tb-r">
+        <button class="btn btn-ghost"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>Customize</button>
+        <button class="btn btn-primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6z"/><path d="M18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z"/></svg>Ask AI</button>
+        <button class="iconbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="badge">3</span></button>
+        <div class="avatar">L</div>
+      </div>
+    </header>
+
+    <div class="content">
+      <!-- Command header + demo toggle -->
+      <div class="cmdhead">
+        <div>
+          <div class="ct">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="12" cy="12" r="3.5"/></svg>
+            Personal command view
+          </div>
+          <h1>Your pinned dashboards</h1>
+          <div class="csub" id="csub">5 dashboards pinned · one key number from each, at a glance</div>
+        </div>
+        <div class="cr">
+          <span class="seglbl">Preview</span>
+          <div class="seg" role="tablist" aria-label="Preview state">
+            <button id="segEmpty" role="tab">Empty state</button>
+            <button id="segPins" class="on" role="tab">Has pins</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ HAS PINS ============ -->
+      <section id="viewPins">
+        <!-- KPI strip -->
+        <div class="kwrap">
+          <div class="kwrap-top">
+            <div class="kt">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2-6 4 12 2-6h6"/></svg>
+              Key numbers across your pinned dashboards
+            </div>
+            <div class="live">Live · updated 6 min ago</div>
+          </div>
+          <div class="kstrip">
+            <button class="ktile">
+              <div class="keyb">Apollo DAU &amp; Retention</div>
+              <div class="kval num">1.24M</div>
+              <div class="kmid"><span class="kmetric">DAU</span><span class="delta pos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="M6 11l6-6 6 6"/></svg>4.2%</span></div>
+              <svg class="kspark" width="82" height="24" viewBox="0 0 82 24"><polyline points="0,20 14,19 27,16 41,15 55,11 68,8 82,5" fill="none" stroke="#52c41a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <button class="ktile">
+              <div class="keyb">Apollo Feature Adoption</div>
+              <div class="kval num">63%</div>
+              <div class="kmid"><span class="kmetric">Adoption</span><span class="delta pos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="M6 11l6-6 6 6"/></svg>5pt</span></div>
+              <svg class="kspark" width="82" height="24" viewBox="0 0 82 24"><polyline points="0,18 14,17 27,16 41,14 55,12 68,10 82,7" fill="none" stroke="#52c41a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <button class="ktile">
+              <div class="keyb">Crash &amp; Performance</div>
+              <div class="kval num">99.6%</div>
+              <div class="kmid"><span class="kmetric">Crash-free</span><span class="delta pos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="M6 11l6-6 6 6"/></svg>0.2pt</span></div>
+              <svg class="kspark" width="82" height="24" viewBox="0 0 82 24"><polyline points="0,9 14,8 27,9 41,6 55,7 68,5 82,4" fill="none" stroke="#52c41a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <button class="ktile">
+              <div class="keyb">Support Tickets &amp; CSAT</div>
+              <div class="kval num">214</div>
+              <div class="kmid"><span class="kmetric">Open tickets</span><span class="delta pos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M6 13l6 6 6-6"/></svg>18</span></div>
+              <svg class="kspark" width="82" height="24" viewBox="0 0 82 24"><polyline points="0,6 14,8 27,7 41,10 55,12 68,13 82,15" fill="none" stroke="#52c41a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <button class="ktile">
+              <div class="keyb">Cloud Cost Overview</div>
+              <div class="kval num">$48.2k</div>
+              <div class="kmid"><span class="kmetric">This month</span><span class="delta neg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="M6 11l6-6 6 6"/></svg>6.0%</span></div>
+              <svg class="kspark" width="82" height="24" viewBox="0 0 82 24"><polyline points="0,16 14,15 27,14 41,13 55,11 68,9 82,6" fill="none" stroke="#ff4d4f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- AI summary -->
+        <div class="ai">
+          <div class="ai-h">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6z"/><path d="M18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z"/></svg>
+            AI summary
+            <span class="tag">Across your pins</span>
+          </div>
+          <p>Across your pinned dashboards today: <b class="up">Apollo DAU is up 4.2%</b> to 1.24M and feature adoption climbed 5pt to 63% — the referral surface is doing the work. App health is steady (crash-free 99.6%) and the support backlog is easing (<b class="up">open tickets down 18</b> to 214). The one thing to watch: <b class="hot">cloud cost is up 6% to $48.2k</b> this month, tracking ahead of budget — worth a look before month-end.</p>
+          <span class="ai-more">Ask a follow-up<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span>
+        </div>
+
+        <!-- Pinned board -->
+        <div class="shead">
+          <h2>Pinned dashboards</h2>
+          <span class="note">Reordered by you · drag to rearrange</span>
+          <span class="link">Manage pins<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span>
+        </div>
+        <div class="board" id="board">
+          <!-- card 1 -->
+          <div class="dcard">
+            <div class="dc-top">
+              <div class="dc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M17 8.5a3 3 0 0 1 0 5M17.5 20c0-2.4-1-4-2.5-5"/></svg></div>
+              <div class="dc-tt"><b>Apollo DAU &amp; Retention</b><small>Apollo Analytics · Product</small></div>
+              <button class="pinbtn" title="Unpin" aria-label="Unpin"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M14 2l1 4 3 3-4 1-1.5 1.5V17l-1 1-1-1v-5L9 10 5 9l3-3 1-4z" transform="rotate(45 12 10)"/></svg></button>
+            </div>
+            <div class="dc-updated"><span class="dot"></span>Updated 6 min ago · daily</div>
+            <div class="dc-metric">
+              <div class="m-l"><span class="m-lbl">DAU</span><span class="m-val num">1.24M <span class="delta pos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="M6 11l6-6 6 6"/></svg>4.2%</span></span><span class="dc-sec num">D7 retention 34% · <span style="color:#d93a3c">▼1.2pt</span></span></div>
+              <svg width="96" height="40" viewBox="0 0 96 40"><polyline points="0,32 16,30 32,26 48,22 64,17 80,12 96,7" fill="none" stroke="#0891b2" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+          </div>
+          <!-- card 2 -->
+          <div class="dcard">
+            <div class="dc-top">
+              <div class="dc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg></div>
+              <div class="dc-tt"><b>Apollo Feature Adoption</b><small>Apollo Product · Growth</small></div>
+              <button class="pinbtn" title="Unpin" aria-label="Unpin"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M14 2l1 4 3 3-4 1-1.5 1.5V17l-1 1-1-1v-5L9 10 5 9l3-3 1-4z" transform="rotate(45 12 10)"/></svg></button>
+            </div>
+            <div class="dc-updated"><span class="dot"></span>Updated 22 min ago · daily</div>
+            <div class="dc-metric">
+              <div class="m-l"><span class="m-lbl">Feature adoption</span><span class="m-val num">63% <span class="delta pos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="M6 11l6-6 6 6"/></svg>5pt</span></span><span class="dc-sec num">of weekly active users</span></div>
+              <svg width="96" height="40" viewBox="0 0 96 40"><polyline points="0,30 16,28 32,26 48,22 64,19 80,15 96,10" fill="none" stroke="#0891b2" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+          </div>
+          <!-- card 3 -->
+          <div class="dcard">
+            <div class="dc-top">
+              <div class="dc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="m9 12 2 2 4-4"/></svg></div>
+              <div class="dc-tt"><b>Crash &amp; Performance</b><small>Mobile Platform · Eng</small></div>
+              <button class="pinbtn" title="Unpin" aria-label="Unpin"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M14 2l1 4 3 3-4 1-1.5 1.5V17l-1 1-1-1v-5L9 10 5 9l3-3 1-4z" transform="rotate(45 12 10)"/></svg></button>
+            </div>
+            <div class="dc-updated"><span class="dot"></span>Live · streaming</div>
+            <div class="dc-metric">
+              <div class="m-l"><span class="m-lbl">Crash-free sessions</span><span class="m-val num">99.6% <span class="delta pos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="M6 11l6-6 6 6"/></svg>0.2pt</span></span><span class="dc-sec num">p95 startup 1.8s</span></div>
+              <svg width="96" height="40" viewBox="0 0 96 40"><polyline points="0,12 16,11 32,13 48,9 64,10 80,7 96,6" fill="none" stroke="#0891b2" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+          </div>
+          <!-- card 4 -->
+          <div class="dcard">
+            <div class="dc-top">
+              <div class="dc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3a2 2 0 0 0 0 6v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-6z"/><path d="M13 7v10"/></svg></div>
+              <div class="dc-tt"><b>Support Tickets &amp; CSAT</b><small>Customer Support · CS</small></div>
+              <button class="pinbtn" title="Unpin" aria-label="Unpin"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M14 2l1 4 3 3-4 1-1.5 1.5V17l-1 1-1-1v-5L9 10 5 9l3-3 1-4z" transform="rotate(45 12 10)"/></svg></button>
+            </div>
+            <div class="dc-updated"><span class="dot"></span>Updated 3 min ago · hourly</div>
+            <div class="dc-metric">
+              <div class="m-l"><span class="m-lbl">Open tickets</span><span class="m-val num">214 <span class="delta pos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M6 13l6 6 6-6"/></svg>18</span></span><span class="dc-sec num">CSAT 4.5 / 5</span></div>
+              <svg width="96" height="40" viewBox="0 0 96 40"><polyline points="0,8 16,11 32,10 48,15 64,18 80,20 96,24" fill="none" stroke="#0891b2" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+          </div>
+          <!-- card 5 -->
+          <div class="dcard">
+            <div class="dc-top">
+              <div class="dc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 18a4.5 4.5 0 0 1-.4-9A6 6 0 0 1 18 9.5a3.5 3.5 0 0 1-.5 8.5z"/><path d="M12 12v4M10 14h4"/></svg></div>
+              <div class="dc-tt"><b>Cloud Cost Overview</b><small>Infrastructure · FinOps</small></div>
+              <button class="pinbtn" title="Unpin" aria-label="Unpin"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M14 2l1 4 3 3-4 1-1.5 1.5V17l-1 1-1-1v-5L9 10 5 9l3-3 1-4z" transform="rotate(45 12 10)"/></svg></button>
+            </div>
+            <div class="dc-updated"><span class="dot"></span>Updated today · daily</div>
+            <div class="dc-metric">
+              <div class="m-l"><span class="m-lbl">Spend this month</span><span class="m-val num">$48.2k <span class="delta neg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="M6 11l6-6 6 6"/></svg>6.0%</span></span><span class="dc-sec num">forecast $52k · <span style="color:#d93a3c">over budget</span></span></div>
+              <svg width="96" height="40" viewBox="0 0 96 40"><polyline points="0,26 16,24 32,22 48,20 64,16 80,12 96,8" fill="none" stroke="#0891b2" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+          </div>
+          <!-- add card -->
+          <div class="addcard" id="addBtn">
+            <div class="plusc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></div>
+            <b>Add dashboard</b>
+            <small>Pin from the catalog</small>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ EMPTY STATE ============ -->
+      <section id="viewEmpty" class="hidden">
+        <!-- ghost KPI strip -->
+        <div class="kwrap">
+          <div class="kwrap-top">
+            <div class="kt">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2-6 4 12 2-6h6"/></svg>
+              Key numbers across your pinned dashboards
+            </div>
+          </div>
+          <div class="kstrip">
+            <div class="gtile"><div class="gbar s1"></div><div class="gbar s2"></div><div class="gbar s3"></div><div class="gbar s4"></div></div>
+            <div class="gtile"><div class="gbar s1"></div><div class="gbar s2"></div><div class="gbar s3"></div><div class="gbar s4"></div></div>
+            <div class="gtile"><div class="gbar s1"></div><div class="gbar s2"></div><div class="gbar s3"></div><div class="gbar s4"></div></div>
+            <div class="gtile"><div class="gbar s1"></div><div class="gbar s2"></div><div class="gbar s3"></div><div class="gbar s4"></div></div>
+            <div class="gtile"><div class="gbar s1"></div><div class="gbar s2"></div><div class="gbar s3"></div><div class="gbar s4"></div></div>
+          </div>
+          <div class="gcap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2l1 4 3 3-4 1-1.5 1.5V17l-1 1-1-1v-5L9 10 5 9l3-3 1-4z" transform="rotate(45 12 10)"/></svg>
+            Pin dashboards to see their key numbers here
+          </div>
+        </div>
+
+        <!-- prompt -->
+        <div class="empty-prompt">
+          <div class="ep-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg></div>
+          <div>
+            <h3>Make this your command view</h3>
+            <p>You haven't pinned any dashboards yet. Pin the ones you check often and Analytics Zone will surface one key number from each — right here, every morning.</p>
+          </div>
+          <div class="ep-cta">
+            <button class="btn btn-primary" id="browseBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3-3"/></svg>Browse dashboards</button>
+          </div>
+        </div>
+
+        <!-- suggested -->
+        <div class="shead">
+          <h2>Suggested for the Apollo team</h2>
+          <span class="note">Popular with Product Analysts on Apollo</span>
+        </div>
+        <div class="suglist" id="suglist">
+          <div class="sugrow">
+            <div class="s-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M17 8.5a3 3 0 0 1 0 5M17.5 20c0-2.4-1-4-2.5-5"/></svg></div>
+            <div class="s-tt"><b>Apollo DAU &amp; Retention</b><small>Apollo Analytics · pinned by 42 people</small></div>
+            <div class="s-key"><b class="num">1.24M</b><small>DAU</small></div>
+            <button class="pintog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2l1 4 3 3-4 1-1.5 1.5V17l-1 1-1-1v-5L9 10 5 9l3-3 1-4z" transform="rotate(45 12 10)"/></svg>Pin</button>
+          </div>
+          <div class="sugrow">
+            <div class="s-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg></div>
+            <div class="s-tt"><b>Apollo Feature Adoption</b><small>Apollo Product · pinned by 31 people</small></div>
+            <div class="s-key"><b class="num">63%</b><small>Adoption</small></div>
+            <button class="pintog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2l1 4 3 3-4 1-1.5 1.5V17l-1 1-1-1v-5L9 10 5 9l3-3 1-4z" transform="rotate(45 12 10)"/></svg>Pin</button>
+          </div>
+          <div class="sugrow">
+            <div class="s-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18l-7 8v6l-4 2v-8z"/><path d="M12 5v0"/></svg></div>
+            <div class="s-tt"><b>Apollo Funnel</b><small>Apollo Product · pinned by 27 people</small></div>
+            <div class="s-key"><b class="num">18.4%</b><small>Signup CVR</small></div>
+            <button class="pintog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2l1 4 3 3-4 1-1.5 1.5V17l-1 1-1-1v-5L9 10 5 9l3-3 1-4z" transform="rotate(45 12 10)"/></svg>Pin</button>
+          </div>
+          <div class="sugrow">
+            <div class="s-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="m9 12 2 2 4-4"/></svg></div>
+            <div class="s-tt"><b>Crash &amp; Performance</b><small>Mobile Platform · pinned by 55 people</small></div>
+            <div class="s-key"><b class="num">99.6%</b><small>Crash-free</small></div>
+            <button class="pintog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2l1 4 3 3-4 1-1.5 1.5V17l-1 1-1-1v-5L9 10 5 9l3-3 1-4z" transform="rotate(45 12 10)"/></svg>Pin</button>
+          </div>
+          <div class="sugrow">
+            <div class="s-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 18a4.5 4.5 0 0 1-.4-9A6 6 0 0 1 18 9.5a3.5 3.5 0 0 1-.5 8.5z"/><path d="M12 12v4M10 14h4"/></svg></div>
+            <div class="s-tt"><b>Cloud Cost Overview</b><small>Infrastructure · pinned by 19 people</small></div>
+            <div class="s-key"><b class="num">$48.2k</b><small>This month</small></div>
+            <button class="pintog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2l1 4 3 3-4 1-1.5 1.5V17l-1 1-1-1v-5L9 10 5 9l3-3 1-4z" transform="rotate(45 12 10)"/></svg>Pin</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script>
+(function(){
+  var segEmpty=document.getElementById('segEmpty');
+  var segPins=document.getElementById('segPins');
+  var viewEmpty=document.getElementById('viewEmpty');
+  var viewPins=document.getElementById('viewPins');
+  var csub=document.getElementById('csub');
+
+  function show(state){
+    var empty=(state==='empty');
+    viewEmpty.classList.toggle('hidden',!empty);
+    viewPins.classList.toggle('hidden',empty);
+    segEmpty.classList.toggle('on',empty);
+    segPins.classList.toggle('on',!empty);
+    csub.textContent=empty
+      ? 'No dashboards pinned yet · pin a few to build your command view'
+      : '5 dashboards pinned · one key number from each, at a glance';
+  }
+  segEmpty.addEventListener('click',function(){show('empty');});
+  segPins.addEventListener('click',function(){show('pins');});
+
+  // Pin toggle in suggested list
+  var pinIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2l1 4 3 3-4 1-1.5 1.5V17l-1 1-1-1v-5L9 10 5 9l3-3 1-4z" transform="rotate(45 12 10)"/></svg>';
+  var checkIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+  document.querySelectorAll('.pintog').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var done=btn.classList.toggle('done');
+      btn.innerHTML=(done?checkIcon+'Pinned':pinIcon+'Pin');
+    });
+  });
+
+  // Unpin buttons on cards (visual toggle only)
+  document.querySelectorAll('.pinbtn').forEach(function(btn){
+    btn.addEventListener('click',function(e){
+      e.stopPropagation();
+      var off=btn.classList.toggle('off');
+      btn.title=off?'Pin':'Unpin';
+    });
+  });
+
+  // Empty-state affordances jump to catalog (simulated → switch to pins)
+  var browse=document.getElementById('browseBtn');
+  if(browse) browse.addEventListener('click',function(){show('pins');});
+
+  show('pins'); // default = Has pins
+})();
+</script>
+</body>
+</html>

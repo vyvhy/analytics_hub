@@ -1,0 +1,885 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=1440">
+<title>Analytics Zone — Home (V1 · Refine)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* brand */
+    --orange:#F05A22; --orange-hover:#F3743F; --orange-pressed:#D8410F; --orange-tint:#FDEAE3;
+    --blue:#3B82C4; --blue-soft:#9DC3E6;
+    --ink:#1f1f1f; --muted:#595959; --faint:#8c8c8c;
+    --border:#e5e6e8; --border-soft:#f0f0f0; --hairline:#eceef0;
+    --bg:#f5f5f5; --card:#ffffff;
+    --pos:#52c41a; --pos-tint:#f0f9e8; --neg:#ff4d4f; --neg-tint:#fff1f0;
+    /* spacing scale 8/12/16/24/32/48 */
+    --s1:8px; --s2:12px; --s3:16px; --s4:24px; --s5:32px; --s6:48px;
+    --r:8px; --r-sm:6px;
+    --sh-sm:0 1px 2px rgba(16,24,40,.04),0 1px 3px rgba(16,24,40,.05);
+    --sh-md:0 10px 28px rgba(16,24,40,.09);
+    --sidebar:230px; --rail:340px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:'Inter',system-ui,-apple-system,sans-serif;
+    background:var(--bg); color:var(--ink);
+    font-size:14px; line-height:1.5; letter-spacing:-0.006em;
+    -webkit-font-smoothing:antialiased; overflow-x:hidden;
+  }
+  .num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
+  a{color:inherit;text-decoration:none}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  .shell{display:flex;min-height:100vh;width:1440px;margin:0 auto}
+  svg{display:block}
+
+  /* ============ SIDEBAR ============ */
+  .sidebar{
+    width:var(--sidebar);flex:0 0 var(--sidebar);position:sticky;top:0;height:100vh;
+    background:var(--card);border-right:1px solid var(--border);
+    display:flex;flex-direction:column;padding:16px 0;
+  }
+  .brand{display:flex;align-items:center;gap:10px;padding:4px 16px 18px}
+  .brand-mark{width:30px;height:30px;border-radius:7px;background:var(--orange);
+    display:grid;place-items:center;color:#fff;font-weight:800;font-size:16px;flex:0 0 auto;
+    box-shadow:0 2px 6px rgba(240,90,34,.35)}
+  .brand-name{font-weight:700;font-size:15px;letter-spacing:-0.02em;flex:1}
+  .brand-collapse{width:22px;height:22px;border-radius:5px;color:var(--faint);display:grid;place-items:center}
+  .brand-collapse:hover{background:var(--bg);color:var(--muted)}
+  .nav-sec{padding:0 12px;margin-top:14px}
+  .nav-label{font-size:10.5px;font-weight:600;letter-spacing:.08em;color:var(--faint);
+    text-transform:uppercase;padding:0 8px;margin-bottom:6px;display:flex;align-items:center;justify-content:space-between}
+  .nav-label .chev{opacity:.7}
+  .nav-item{display:flex;align-items:center;gap:10px;padding:8px 8px;border-radius:var(--r-sm);
+    color:var(--muted);font-weight:500;font-size:13px;margin-bottom:1px}
+  .nav-item svg{width:17px;height:17px;flex:0 0 auto;stroke:currentColor}
+  .nav-item:hover{background:var(--bg);color:var(--ink)}
+  .nav-item.active{background:var(--orange-tint);color:var(--orange-pressed);font-weight:600}
+  .nav-item.active svg{stroke:var(--orange)}
+  .sidebar-foot{margin-top:auto;padding:12px 16px 0}
+  .user-chip{display:flex;align-items:center;gap:10px;padding:8px;border-radius:var(--r);
+    border:1px solid var(--border-soft)}
+  .user-chip:hover{background:var(--bg)}
+  .avatar{width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,#F3743F,#D8410F);
+    color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px;flex:0 0 auto}
+  .user-meta{flex:1;min-width:0}
+  .user-name{font-weight:600;font-size:13px;line-height:1.2}
+  .user-role{font-size:11px;color:var(--faint)}
+
+  /* ============ TOPBAR ============ */
+  .content{flex:1;min-width:0;display:flex;flex-direction:column}
+  .topbar{position:sticky;top:0;z-index:20;background:rgba(245,245,245,.85);
+    backdrop-filter:blur(8px);border-bottom:1px solid var(--border);
+    display:flex;align-items:center;gap:20px;padding:14px 28px}
+  .greeting{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+  .greeting svg{width:16px;height:16px;color:var(--orange)}
+  .greeting h1{font-size:16px;font-weight:700;margin:0;letter-spacing:-0.02em}
+  .search{flex:1;max-width:560px;margin:0 auto;position:relative}
+  .search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);
+    width:16px;height:16px;color:var(--faint)}
+  .search input{width:100%;height:40px;border:1px solid var(--border);border-radius:10px;
+    background:var(--card);padding:0 14px 0 40px;font-size:13px;color:var(--ink);
+    box-shadow:var(--sh-sm);outline:none}
+  .search input::placeholder{color:var(--faint)}
+  .search input:focus{border-color:var(--orange);box-shadow:0 0 0 3px var(--orange-tint)}
+  .top-actions{display:flex;align-items:center;gap:12px;flex:0 0 auto}
+  .btn-ai{display:flex;align-items:center;gap:7px;height:40px;padding:0 16px;border-radius:10px;
+    background:var(--orange);color:#fff;font-weight:600;font-size:13px;box-shadow:0 2px 8px rgba(240,90,34,.28)}
+  .btn-ai:hover{background:var(--orange-hover)}
+  .btn-ai svg{width:16px;height:16px}
+  .icon-btn{width:40px;height:40px;border-radius:10px;border:1px solid var(--border);background:var(--card);
+    display:grid;place-items:center;color:var(--muted);position:relative;box-shadow:var(--sh-sm)}
+  .icon-btn:hover{color:var(--ink);border-color:#d0d2d5}
+  .icon-btn svg{width:18px;height:18px}
+  .badge{position:absolute;top:-6px;right:-6px;background:var(--orange);color:#fff;font-size:9.5px;
+    font-weight:700;min-width:17px;height:17px;padding:0 4px;border-radius:9px;display:grid;place-items:center;
+    border:2px solid var(--bg)}
+  .top-avatar{width:36px;height:36px;border-radius:9px;background:linear-gradient(135deg,#F3743F,#D8410F);
+    color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}
+
+  /* ============ LAYOUT ============ */
+  .layout{display:flex;gap:var(--s5);padding:var(--s5) 28px var(--s6);align-items:flex-start}
+  .main-col{flex:1;min-width:0}
+  .rail{width:var(--rail);flex:0 0 var(--rail);position:sticky;top:84px;
+    display:flex;flex-direction:column;gap:var(--s3)}
+
+  /* section chrome */
+  .section{margin-bottom:var(--s6)}
+  .section:last-child{margin-bottom:0}
+  .sec-head{display:flex;align-items:center;gap:10px;margin-bottom:var(--s3)}
+  .sec-head .ico{color:var(--orange);display:grid;place-items:center}
+  .sec-head .ico svg{width:18px;height:18px}
+  .sec-title{font-size:15px;font-weight:700;letter-spacing:-0.02em;margin:0}
+  .sec-sub{font-size:12.5px;color:var(--faint);font-weight:400}
+  .sec-spacer{flex:1}
+  .sec-link{font-size:12.5px;font-weight:600;color:var(--orange);display:flex;align-items:center;gap:4px}
+  .sec-link:hover{color:var(--orange-pressed)}
+  .sec-link svg{width:13px;height:13px}
+  .ghost-btn{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--muted);
+    border:1px solid var(--border);background:var(--card);border-radius:7px;padding:6px 11px}
+  .ghost-btn:hover{border-color:#d0d2d5;color:var(--ink)}
+  .ghost-btn svg{width:13px;height:13px}
+
+  .card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--sh-sm)}
+  .card:hover{border-color:#d7d9dc}
+
+  /* ---- HERO: KEY METRICS ---- */
+  .hero-head{display:flex;align-items:flex-end;gap:12px;margin-bottom:var(--s4)}
+  .hero-head h2{font-size:22px;font-weight:800;letter-spacing:-0.03em;margin:0}
+  .hero-head .lede{font-size:13px;color:var(--faint);margin-bottom:2px}
+  .game-select{display:inline-flex;align-items:center;gap:9px;height:38px;padding:0 12px;
+    border:1px solid var(--border);border-radius:9px;background:var(--card);font-weight:600;font-size:13px;
+    box-shadow:var(--sh-sm)}
+  .game-select:hover{border-color:#d0d2d5}
+  .game-select .dot{width:7px;height:7px;border-radius:50%;background:var(--orange)}
+  .game-select svg{width:14px;height:14px;color:var(--faint)}
+
+  .kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s3)}
+  .kpi{position:relative;background:var(--card);border:1px solid var(--border);border-radius:var(--r);
+    padding:18px 18px 16px;box-shadow:var(--sh-sm);overflow:hidden;transition:box-shadow .15s,transform .15s}
+  .kpi:hover{box-shadow:var(--sh-md);transform:translateY(-2px)}
+  .kpi-accent{position:absolute;left:0;top:0;height:3px;width:100%;background:var(--border)}
+  .kpi.hero-metric .kpi-accent{background:linear-gradient(90deg,var(--orange),var(--orange-hover))}
+  .kpi-label{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:var(--muted);
+    text-transform:uppercase;letter-spacing:.04em;margin-bottom:12px}
+  .kpi-label .g{width:24px;height:24px;border-radius:6px;background:var(--bg);display:grid;place-items:center;color:var(--faint)}
+  .kpi-label .g svg{width:14px;height:14px}
+  .kpi.hero-metric .kpi-label .g{background:var(--orange-tint);color:var(--orange)}
+  .kpi-value{font-size:32px;font-weight:800;letter-spacing:-0.035em;line-height:1;margin-bottom:10px}
+  .kpi-delta{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;
+    padding:3px 8px;border-radius:20px}
+  .kpi-delta svg{width:12px;height:12px}
+  .kpi-delta.up{background:var(--pos-tint);color:#3d9b12}
+  .kpi-delta.down{background:var(--neg-tint);color:#e03236}
+  .kpi-prev{display:block;font-size:11.5px;color:var(--faint);margin-top:9px}
+  .kpi-prev b{color:var(--muted);font-weight:600}
+
+  /* ---- CHARTS ---- */
+  .charts{display:grid;grid-template-columns:1fr 1.55fr;gap:var(--s3);margin-top:var(--s4)}
+  .chart-card{padding:20px 22px 22px}
+  .chart-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+  .chart-head h3{font-size:14px;font-weight:700;margin:0}
+  .chart-head .meta{font-size:11.5px;color:var(--faint)}
+  .donut-wrap{display:flex;align-items:center;gap:22px}
+  .donut-legend{flex:1;display:flex;flex-direction:column;gap:14px}
+  .leg-row{display:flex;align-items:center;gap:10px}
+  .leg-sw{width:10px;height:10px;border-radius:3px;flex:0 0 auto}
+  .leg-name{font-weight:600;font-size:12.5px;flex:1}
+  .leg-pct{font-weight:700;font-size:13px}
+  .leg-sub{font-size:11px;color:var(--faint);display:block;margin-top:1px}
+  .bars-wrap{width:100%}
+  .bars-legend{display:flex;gap:18px;margin-top:14px;padding-top:14px;border-top:1px solid var(--hairline)}
+  .bl{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);font-weight:500}
+  .bl .sw{width:11px;height:11px;border-radius:3px}
+
+  /* ---- generic mini card grids ---- */
+  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s2)}
+  .grid-5{display:grid;grid-template-columns:repeat(5,1fr);gap:var(--s2)}
+  .grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s2)}
+
+  .tag{display:inline-flex;align-items:center;font-size:10px;font-weight:700;letter-spacing:.05em;
+    text-transform:uppercase;padding:2px 7px;border-radius:5px;background:var(--bg);color:var(--muted)}
+  .tag.game{background:#eef4fb;color:#2f6fb0}
+  .tag.dash{background:var(--orange-tint);color:var(--orange-pressed)}
+  .tag.pop{background:var(--orange-tint);color:var(--orange-pressed)}
+  .tag.new{background:var(--pos-tint);color:#3d9b12}
+
+  /* recent views */
+  .recent{padding:15px 16px}
+  .recent .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px}
+  .recent .r-ico{width:34px;height:34px;border-radius:8px;background:var(--bg);display:grid;place-items:center;color:var(--muted)}
+  .recent .r-ico svg{width:17px;height:17px}
+  .recent h4{font-size:13.5px;font-weight:700;margin:0 0 3px}
+  .recent .sub{font-size:11.5px;color:var(--faint)}
+
+  /* pinned */
+  .pin{padding:15px 16px;position:relative}
+  .pin .ws{font-size:10.5px;font-weight:600;color:var(--faint);text-transform:uppercase;letter-spacing:.05em;margin-bottom:9px}
+  .pin h4{font-size:14px;font-weight:700;margin:0 0 3px}
+  .pin .sub{font-size:11.5px;color:var(--faint)}
+  .star{position:absolute;top:13px;right:14px;color:var(--orange)}
+  .star svg{width:15px;height:15px}
+  .star.off{color:#d0d2d5}
+
+  /* apps */
+  .app{padding:16px;position:relative}
+  .app .top{display:flex;align-items:center;gap:11px;margin-bottom:12px}
+  .app .a-ico{width:38px;height:38px;border-radius:9px;display:grid;place-items:center;color:#fff;flex:0 0 auto}
+  .app h4{font-size:14px;font-weight:700;margin:0;display:flex;align-items:center;gap:7px}
+  .app .sub{font-size:12px;color:var(--muted)}
+
+  /* explore tiles */
+  .tile{padding:15px 16px;display:flex;flex-direction:column;gap:11px}
+  .tile .t-ico{width:34px;height:34px;border-radius:8px;background:var(--bg);display:grid;place-items:center;color:var(--orange)}
+  .tile .t-ico svg{width:18px;height:18px}
+  .tile .t-name{font-size:13.5px;font-weight:700}
+  .tile .t-sub{font-size:11.5px;color:var(--faint);margin-top:1px}
+  .tile .t-count{font-size:22px;font-weight:800;letter-spacing:-0.03em;margin-top:auto}
+  .tile .t-count .of{font-size:13px;font-weight:600;color:var(--faint)}
+  .tile .lock{display:inline-flex;align-items:center;gap:4px}
+  .tile .lock svg{width:13px;height:13px;color:var(--faint)}
+
+  /* games */
+  .game-card{overflow:hidden}
+  .thumb{aspect-ratio:16/10;background:
+      repeating-linear-gradient(45deg,#e9eaec 0 10px,#eef0f2 10px 20px);
+    display:grid;place-items:center;color:#a8abb0;font-size:10.5px;font-weight:600;letter-spacing:.03em;
+    border-bottom:1px solid var(--border-soft)}
+  .game-body{padding:11px 13px}
+  .game-body h4{font-size:13px;font-weight:700;margin:0 0 2px}
+  .game-body .studio{font-size:11px;color:var(--faint)}
+  .show-all{border:1px dashed var(--border);border-radius:var(--r);background:transparent;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--muted);
+    font-weight:600;font-size:12.5px;min-height:100%}
+  .show-all:hover{border-color:var(--orange);color:var(--orange)}
+  .show-all svg{width:20px;height:20px}
+
+  /* wiki */
+  .tabs{display:flex;gap:4px;margin-bottom:var(--s3);border-bottom:1px solid var(--border);padding-bottom:0}
+  .tab{font-size:13px;font-weight:600;color:var(--faint);padding:8px 12px;border-bottom:2px solid transparent;margin-bottom:-1px}
+  .tab:hover{color:var(--ink)}
+  .tab.active{color:var(--orange);border-bottom-color:var(--orange)}
+  .article{overflow:hidden;display:flex;flex-direction:column}
+  .article .thumb{aspect-ratio:16/9}
+  .art-body{padding:13px 14px 15px;display:flex;flex-direction:column;gap:8px;flex:1}
+  .art-body h4{font-size:13.5px;font-weight:700;margin:0;line-height:1.35}
+  .art-body .desc{font-size:11.5px;color:var(--muted);line-height:1.5}
+  .art-foot{display:flex;align-items:center;gap:8px;margin-top:auto;font-size:11px;color:var(--faint)}
+  .art-foot .aav{width:20px;height:20px;border-radius:50%;background:var(--bg);display:grid;place-items:center;
+    font-size:9px;font-weight:700;color:var(--muted)}
+
+  /* blog */
+  .blog-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:var(--s3)}
+  .feature{overflow:hidden;display:flex;flex-direction:column}
+  .feature .thumb{aspect-ratio:16/8}
+  .feat-body{padding:18px 20px 20px}
+  .feat-body .kicker{font-size:11px;color:var(--faint);font-weight:600;margin-bottom:8px}
+  .feat-body .kicker b{color:var(--orange)}
+  .feat-body h3{font-size:19px;font-weight:800;letter-spacing:-0.025em;margin:0 0 8px;line-height:1.2}
+  .feat-body p{font-size:13px;color:var(--muted);margin:0;line-height:1.55}
+  .blog-side{display:flex;flex-direction:column;gap:var(--s2)}
+  .blog-item{display:flex;gap:13px;padding:13px 14px;flex:1;align-items:center}
+  .blog-item .bt{width:64px;height:56px;border-radius:6px;flex:0 0 auto;
+    background:repeating-linear-gradient(45deg,#e9eaec 0 8px,#eef0f2 8px 16px)}
+  .blog-item .kicker{font-size:10.5px;color:var(--faint);font-weight:600;margin-bottom:4px}
+  .blog-item .kicker b{color:var(--orange)}
+  .blog-item h4{font-size:13px;font-weight:700;margin:0 0 3px;line-height:1.3}
+  .blog-item p{font-size:11px;color:var(--muted);margin:0;line-height:1.45}
+
+  /* ============ RIGHT RAIL ============ */
+  .ai-card{background:#1f2126;border-radius:var(--r);padding:18px 18px 16px;color:#e8eaed;
+    box-shadow:var(--sh-md);position:relative;overflow:hidden}
+  .ai-card::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;
+    background:linear-gradient(90deg,var(--orange),var(--orange-hover))}
+  .ai-head{display:flex;align-items:center;gap:9px;margin-bottom:16px}
+  .ai-head .spark{width:26px;height:26px;border-radius:7px;background:rgba(240,90,34,.18);
+    display:grid;place-items:center;color:var(--orange)}
+  .ai-head .spark svg{width:15px;height:15px}
+  .ai-head .t{font-weight:700;font-size:13.5px;flex:1}
+  .ai-sel{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;color:#c7cad0;
+    background:rgba(255,255,255,.08);border-radius:6px;padding:4px 8px}
+  .ai-sel svg{width:11px;height:11px}
+  .ai-row{display:flex;gap:11px;padding:11px 0;border-top:1px solid rgba(255,255,255,.08)}
+  .ai-row:first-of-type{border-top:none}
+  .ai-row .ir{width:22px;height:22px;border-radius:6px;flex:0 0 auto;display:grid;place-items:center;margin-top:1px}
+  .ai-row .ir svg{width:13px;height:13px}
+  .ir.perf{background:rgba(82,196,26,.15);color:#7bd94f}
+  .ir.tech{background:rgba(59,130,196,.18);color:#8bbce6}
+  .ir.rec{background:rgba(240,90,34,.18);color:var(--orange-hover)}
+  .ai-row .lab{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#9aa0a8;margin-bottom:3px}
+  .ai-row p{margin:0;font-size:12px;line-height:1.5;color:#d5d8dd}
+  .ai-row p b{color:#fff;font-weight:600}
+
+  .rail-card{padding:16px}
+  .rail-head{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+  .rail-head h3{font-size:13.5px;font-weight:700;margin:0}
+  .rail-head .sub{font-size:11px;color:var(--faint);font-weight:400}
+  .rail-head .spacer{flex:1}
+  .rail-head .lnk{font-size:11.5px;font-weight:600;color:var(--orange)}
+
+  .gds-row{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--hairline)}
+  .gds-row:first-of-type{border-top:none;padding-top:0}
+  .gds-info{flex:1;min-width:0}
+  .gds-info h4{font-size:12.5px;font-weight:700;margin:0 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .gds-info .m{font-size:10.5px;color:var(--faint)}
+  .gds-spark{flex:0 0 auto}
+  .gds-num{text-align:right;flex:0 0 auto}
+  .gds-num .v{font-size:13px;font-weight:700}
+  .gds-num .d{font-size:10.5px;font-weight:600}
+  .gds-num .d.up{color:#3d9b12}
+  .gds-num .d.down{color:#e03236}
+
+  .qa{display:flex;align-items:center;gap:11px;padding:10px 11px;border-radius:8px;border:1px solid var(--border-soft);margin-bottom:8px}
+  .qa:last-child{margin-bottom:0}
+  .qa:hover{border-color:var(--orange);background:var(--orange-tint)}
+  .qa .qi{width:30px;height:30px;border-radius:8px;background:var(--bg);display:grid;place-items:center;color:var(--orange);flex:0 0 auto}
+  .qa:hover .qi{background:#fff}
+  .qa .qi svg{width:16px;height:16px}
+  .qa .ql{font-size:12.5px;font-weight:600;flex:1}
+  .qa .qc{color:var(--faint)}
+  .qa .qc svg{width:14px;height:14px}
+
+  .tip{background:var(--orange-tint);border:1px solid #f7cdbc;border-radius:var(--r);padding:14px 15px;
+    display:flex;gap:11px}
+  .tip .ti{width:26px;height:26px;border-radius:7px;background:var(--orange);color:#fff;display:grid;place-items:center;flex:0 0 auto}
+  .tip .ti svg{width:14px;height:14px}
+  .tip p{margin:0;font-size:12px;line-height:1.5;color:#8a3a17}
+  .tip p b{color:var(--orange-pressed);font-weight:700}
+
+  /* floating */
+  .fab{position:fixed;bottom:28px;right:28px;z-index:50;display:flex;align-items:center;gap:8px;
+    height:48px;padding:0 20px;border-radius:26px;background:var(--orange);color:#fff;font-weight:700;font-size:14px;
+    box-shadow:0 8px 24px rgba(240,90,34,.4)}
+  .fab:hover{background:var(--orange-hover)}
+  .fab svg{width:18px;height:18px}
+</style>
+
+<div class="shell">
+  <!-- ===================== SIDEBAR ===================== -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">A</div>
+      <div class="brand-name">Analytics Zone</div>
+      <button class="brand-collapse" aria-label="Collapse">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+    </div>
+
+    <nav class="nav-sec">
+      <div class="nav-label">Analytics</div>
+      <a class="nav-item active">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+        Analytics Home</a>
+      <a class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+        My dashboards</a>
+      <a class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11h4M8 9v4"/><circle cx="16" cy="10" r="1"/><circle cx="18" cy="13" r="1"/><rect x="2" y="6" width="20" height="12" rx="4"/></svg>
+        Game Dashboard 2.0</a>
+      <a class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        My apps</a>
+    </nav>
+
+    <nav class="nav-sec">
+      <div class="nav-label">Quick access
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+    </nav>
+
+    <nav class="nav-sec">
+      <div class="nav-label">Settings</div>
+      <a class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+        Dashboard Settings</a>
+      <a class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6l7-3z"/></svg>
+        Permission Settings</a>
+      <a class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1l2-1.5-2-3.4-2.3 1a7 7 0 0 0-1.7-1L16.5 3h-4l-.4 2.6a7 7 0 0 0-1.7 1l-2.3-1-2 3.4L8 10.9a7 7 0 0 0 0 2l-2 1.6 2 3.4 2.3-1a7 7 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7 7 0 0 0 1.7-1l2.3 1 2-3.4-2-1.6c.1-.3.1-.6.1-.9z"/></svg>
+        Workspace Settings</a>
+    </nav>
+
+    <div class="sidebar-foot">
+      <div class="user-chip">
+        <div class="avatar">V</div>
+        <div class="user-meta">
+          <div class="user-name">vyvhy</div>
+          <div class="user-role">Product Owner</div>
+        </div>
+        <svg viewBox="0 0 24 24" fill="none" stroke="var(--faint)" stroke-width="2" width="15" height="15"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ===================== CONTENT ===================== -->
+  <div class="content">
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <div class="greeting">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.6 5.2L19 9l-5.4 1.8L12 16l-1.6-5.2L5 9l5.4-1.8L12 2z"/></svg>
+        <h1>Good morning, Vy</h1>
+      </div>
+      <div class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+        <input type="text" placeholder="Search dashboards, metrics, datasets, games — or ask a question…">
+      </div>
+      <div class="top-actions">
+        <button class="btn-ai">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.4 4.6L18 8l-4.6 1.4L12 14l-1.4-4.6L6 8l4.6-1.4L12 2z"/><path d="M18.5 13l.7 2.3L21.5 16l-2.3.7-.7 2.3-.7-2.3L15.5 16l2.3-.7.7-2.3z"/></svg>
+          Ask AI
+        </button>
+        <button class="icon-btn" aria-label="Notifications">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+          <span class="badge">24</span>
+        </button>
+        <div class="top-avatar">V</div>
+      </div>
+    </header>
+
+    <div class="layout">
+      <!-- ============ MAIN COLUMN ============ -->
+      <main class="main-col">
+
+        <!-- 1 + 2 · HERO: KEY METRICS + CHARTS -->
+        <section class="section">
+          <div class="hero-head">
+            <div>
+              <div class="lede">Overview</div>
+              <h2>Key metrics</h2>
+            </div>
+            <div class="sec-spacer"></div>
+            <button class="game-select">
+              <span class="dot"></span>
+              Nghich Thuy Han
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi hero-metric">
+              <div class="kpi-accent"></div>
+              <div class="kpi-label"><span class="g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span> Gross Booking</div>
+              <div class="kpi-value num">1.2B</div>
+              <span class="kpi-delta down"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg> 50.1%</span>
+              <span class="kpi-prev">vs prev. <b class="num">80.33M</b></span>
+            </div>
+            <div class="kpi">
+              <div class="kpi-accent"></div>
+              <div class="kpi-label"><span class="g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 14l3-3 3 2 5-6"/></svg></span> AOV</div>
+              <div class="kpi-value num">23.2K</div>
+              <span class="kpi-delta up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg> 10.1%</span>
+              <span class="kpi-prev">vs prev. <b class="num">9.33K</b></span>
+            </div>
+            <div class="kpi">
+              <div class="kpi-accent"></div>
+              <div class="kpi-label"><span class="g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg></span> PU</div>
+              <div class="kpi-value num">6,329</div>
+              <span class="kpi-delta up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg> 10.1%</span>
+              <span class="kpi-prev">vs prev. <b class="num">9.33K</b></span>
+            </div>
+            <div class="kpi">
+              <div class="kpi-accent"></div>
+              <div class="kpi-label"><span class="g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4 12 14.01l-3-3"/></svg></span> CVR%</div>
+              <div class="kpi-value num">87.3%</div>
+              <span class="kpi-delta up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg> 10.1%</span>
+              <span class="kpi-prev">vs prev. <b class="num">79.7%</b></span>
+            </div>
+          </div>
+
+          <div class="charts">
+            <!-- DONUT -->
+            <div class="card chart-card">
+              <div class="chart-head">
+                <h3>Distribution By Shop</h3>
+                <span class="meta">Revenue split</span>
+              </div>
+              <div class="donut-wrap">
+                <svg width="150" height="150" viewBox="0 0 150 150">
+                  <circle cx="75" cy="75" r="58" fill="none" stroke="#eef0f2" stroke-width="20"/>
+                  <!-- WEB 80.3% blue, circumference = 2*pi*58 = 364.4 -->
+                  <circle cx="75" cy="75" r="58" fill="none" stroke="#3B82C4" stroke-width="20"
+                    stroke-dasharray="292.6 364.4" stroke-dashoffset="0" transform="rotate(-90 75 75)" stroke-linecap="butt"/>
+                  <!-- IAP 19.7% orange -->
+                  <circle cx="75" cy="75" r="58" fill="none" stroke="#F05A22" stroke-width="20"
+                    stroke-dasharray="71.8 364.4" stroke-dashoffset="-292.6" transform="rotate(-90 75 75)" stroke-linecap="butt"/>
+                  <text x="75" y="70" text-anchor="middle" font-size="10.5" fill="#8c8c8c" font-weight="600" font-family="Inter">Total</text>
+                  <text x="75" y="90" text-anchor="middle" font-size="22" fill="#1f1f1f" font-weight="800" font-family="Inter" letter-spacing="-0.5">362.6k</text>
+                </svg>
+                <div class="donut-legend">
+                  <div class="leg-row">
+                    <span class="leg-sw" style="background:#F05A22"></span>
+                    <span class="leg-name">IAP<span class="leg-sub">In-app purchase</span></span>
+                    <span class="leg-pct" style="color:#F05A22">19.7%</span>
+                  </div>
+                  <div class="leg-row">
+                    <span class="leg-sw" style="background:#3B82C4"></span>
+                    <span class="leg-name">WEB<span class="leg-sub">Web shop</span></span>
+                    <span class="leg-pct" style="color:#3B82C4">80.3%</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- GROUPED BARS -->
+            <div class="card chart-card">
+              <div class="chart-head">
+                <h3>Weekly Gross Booking</h3>
+                <span class="meta">This period vs previous</span>
+              </div>
+              <div class="bars-wrap">
+                <svg width="100%" height="200" viewBox="0 0 620 200" preserveAspectRatio="none">
+                  <!-- gridlines -->
+                  <g stroke="#f0f0f0" stroke-width="1">
+                    <line x1="0" y1="20" x2="620" y2="20"/>
+                    <line x1="0" y1="60" x2="620" y2="60"/>
+                    <line x1="0" y1="100" x2="620" y2="100"/>
+                    <line x1="0" y1="140" x2="620" y2="140"/>
+                    <line x1="0" y1="180" x2="620" y2="180"/>
+                  </g>
+                  <!-- bars: 7 groups. baseline y=180, max height 160 -->
+                  <!-- Mon --><rect x="18"  y="92"  width="24" height="88"  rx="3" fill="#F05A22"/><rect x="45" y="120" width="24" height="60" rx="3" fill="#9DC3E6"/>
+                  <!-- Tue --><rect x="106" y="70"  width="24" height="110" rx="3" fill="#F05A22"/><rect x="133" y="108" width="24" height="72" rx="3" fill="#9DC3E6"/>
+                  <!-- Wed --><rect x="194" y="52"  width="24" height="128" rx="3" fill="#F05A22"/><rect x="221" y="96"  width="24" height="84" rx="3" fill="#9DC3E6"/>
+                  <!-- Thu --><rect x="282" y="84"  width="24" height="96"  rx="3" fill="#F05A22"/><rect x="309" y="112" width="24" height="68" rx="3" fill="#9DC3E6"/>
+                  <!-- Fri --><rect x="370" y="34"  width="24" height="146" rx="3" fill="#F05A22"/><rect x="397" y="80"  width="24" height="100" rx="3" fill="#9DC3E6"/>
+                  <!-- Sat --><rect x="458" y="24"  width="24" height="156" rx="3" fill="#F05A22"/><rect x="485" y="72"  width="24" height="108" rx="3" fill="#9DC3E6"/>
+                  <!-- Sun --><rect x="546" y="60"  width="24" height="120" rx="3" fill="#F05A22"/><rect x="573" y="104" width="24" height="76" rx="3" fill="#9DC3E6"/>
+                  <line x1="0" y1="180" x2="620" y2="180" stroke="#d9d9d9" stroke-width="1"/>
+                </svg>
+                <div style="display:flex;justify-content:space-between;font-size:11px;color:#8c8c8c;font-weight:600;padding:8px 6px 0">
+                  <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+                </div>
+                <div class="bars-legend">
+                  <span class="bl"><span class="sw" style="background:#F05A22"></span>This period</span>
+                  <span class="bl"><span class="sw" style="background:#9DC3E6"></span>Prev period</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3 · RECENT VIEWS -->
+        <section class="section">
+          <div class="sec-head">
+            <span class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg></span>
+            <h3 class="sec-title">Recent views</h3>
+          </div>
+          <div class="grid-3">
+            <div class="card recent">
+              <div class="top">
+                <span class="r-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4M8 10v4"/><circle cx="16" cy="11" r="1"/><circle cx="18" cy="14" r="1"/></svg></span>
+                <span class="tag game">Game</span>
+              </div>
+              <h4>Nghich Thuy Han</h4>
+              <div class="sub">Game Studio Dreamers · 30m ago</div>
+            </div>
+            <div class="card recent">
+              <div class="top">
+                <span class="r-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></span>
+                <span class="tag dash">Dashboard</span>
+              </div>
+              <h4>KPI Overview — NTH</h4>
+              <div class="sub">Game Studio Dreamers · 1h ago</div>
+            </div>
+            <div class="card recent">
+              <div class="top">
+                <span class="r-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></span>
+                <span class="tag dash">Dashboard</span>
+              </div>
+              <h4>Revenue Deep-dive</h4>
+              <div class="sub">Builder · 2h ago</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4 · PINNED DASHBOARDS -->
+        <section class="section">
+          <div class="sec-head">
+            <span class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.3 6.9.7-5.1 4.6 1.4 6.8L12 17.8 5.9 20.4l1.4-6.8L2.2 9l6.9-.7L12 2z"/></svg></span>
+            <h3 class="sec-title">Pinned dashboards</h3>
+            <div class="sec-spacer"></div>
+            <a class="sec-link">Edit</a>
+          </div>
+          <div class="grid-3">
+            <div class="card pin">
+              <span class="star"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.3 6.9.7-5.1 4.6 1.4 6.8L12 17.8 5.9 20.4l1.4-6.8L2.2 9l6.9-.7L12 2z"/></svg></span>
+              <div class="ws">My workspace</div>
+              <h4>KPI Overview — NTH</h4>
+              <div class="sub">Nghich Thuy Han</div>
+            </div>
+            <div class="card pin">
+              <span class="star"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.3 6.9.7-5.1 4.6 1.4 6.8L12 17.8 5.9 20.4l1.4-6.8L2.2 9l6.9-.7L12 2z"/></svg></span>
+              <div class="ws">GDS workspace</div>
+              <h4>Marketing</h4>
+              <div class="sub">658 - Kiem Thế Origin</div>
+            </div>
+            <div class="card pin">
+              <span class="star"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.3 6.9.7-5.1 4.6 1.4 6.8L12 17.8 5.9 20.4l1.4-6.8L2.2 9l6.9-.7L12 2z"/></svg></span>
+              <div class="ws">GS1 workspace</div>
+              <h4>Operation</h4>
+              <div class="sub">162 - JX1 Công Thành Chiến</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5 · DATA APPS -->
+        <section class="section">
+          <div class="sec-head">
+            <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>
+            <h3 class="sec-title">Data apps <span class="sec-sub">· your pinned apps</span></h3>
+            <div class="sec-spacer"></div>
+            <button class="ghost-btn">Browse all apps
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </button>
+          </div>
+          <div class="grid-3">
+            <div class="card app">
+              <span class="star"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.3 6.9.7-5.1 4.6 1.4 6.8L12 17.8 5.9 20.4l1.4-6.8L2.2 9l6.9-.7L12 2z"/></svg></span>
+              <div class="top">
+                <span class="a-ico" style="background:linear-gradient(135deg,#F3743F,#D8410F)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8l-9-5-9 5v8l9 5 9-5z"/><path d="M3.3 7 12 12l8.7-5M12 12v10"/></svg></span>
+                <div><h4>Cube Playground <span class="tag pop">Popular</span></h4></div>
+              </div>
+              <div class="sub">Drag-and-drop query builder</div>
+            </div>
+            <div class="card app">
+              <span class="star off"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.3 6.9.7-5.1 4.6 1.4 6.8L12 17.8 5.9 20.4l1.4-6.8L2.2 9l6.9-.7L12 2z"/></svg></span>
+              <div class="top">
+                <span class="a-ico" style="background:linear-gradient(135deg,#5b8def,#3563c9)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l3-4 3 2 5-7"/></svg></span>
+                <div><h4>pLTV Explorer</h4></div>
+              </div>
+              <div class="sub">Predicted lifetime value</div>
+            </div>
+            <div class="card app">
+              <span class="star off"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.3 6.9.7-5.1 4.6 1.4 6.8L12 17.8 5.9 20.4l1.4-6.8L2.2 9l6.9-.7L12 2z"/></svg></span>
+              <div class="top">
+                <span class="a-ico" style="background:linear-gradient(135deg,#2fb27a,#159a63)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg></span>
+                <div><h4>Semantic Layer <span class="tag new">New</span></h4></div>
+              </div>
+              <div class="sub">Standard metric definitions</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6 · EXPLORE BY DATA TYPE -->
+        <section class="section">
+          <div class="sec-head">
+            <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg></span>
+            <h3 class="sec-title">Explore by data type <span class="sec-sub">· browse all data assets</span></h3>
+          </div>
+          <div class="grid-5">
+            <div class="card tile">
+              <span class="t-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></span>
+              <div><div class="t-name">Dashboards</div><div class="t-sub">Visual reports</div></div>
+              <div class="t-count num">124</div>
+            </div>
+            <div class="card tile">
+              <span class="t-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 14l3-3 3 2 5-6"/></svg></span>
+              <div><div class="t-name">Metrics</div><div class="t-sub">Standard definitions</div></div>
+              <div class="t-count num">86</div>
+            </div>
+            <div class="card tile">
+              <span class="t-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg></span>
+              <div><div class="t-name">Datasets / Tables</div><div class="t-sub">Raw data sources</div></div>
+              <div class="t-count num">340</div>
+            </div>
+            <div class="card tile">
+              <span class="t-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4M8 10v4"/><circle cx="16" cy="11" r="1"/><circle cx="18" cy="14" r="1"/></svg></span>
+              <div><div class="t-name">Games</div><div class="t-sub">By game title</div></div>
+              <div class="t-count num lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>12<span class="of"> / 52</span></div>
+            </div>
+            <div class="card tile">
+              <span class="t-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h11l5 5v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M14 4v6h6M8 13h8M8 17h5"/></svg></span>
+              <div><div class="t-name">Data Wiki</div><div class="t-sub">Docs &amp; guidelines</div></div>
+              <div class="t-count num">30</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7 · YOUR GAMES -->
+        <section class="section">
+          <div class="sec-head">
+            <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4M8 10v4"/><circle cx="16" cy="11" r="1"/><circle cx="18" cy="14" r="1"/></svg></span>
+            <h3 class="sec-title">Your games <span class="sec-sub">· games you can access</span></h3>
+            <div class="sec-spacer"></div>
+            <button class="ghost-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+              Request access</button>
+          </div>
+          <div class="grid-4">
+            <div class="card game-card"><div class="thumb">Nghich Thuy Han</div><div class="game-body"><h4>Nghich Thuy Han</h4><div class="studio">Game Studio Dreamers</div></div></div>
+            <div class="card game-card"><div class="thumb">Lineage 2 Mobile</div><div class="game-body"><h4>Lineage 2 Mobile</h4><div class="studio">NC Soft &amp; VNGG</div></div></div>
+            <div class="card game-card"><div class="thumb">JX1 Castle Siege</div><div class="game-body"><h4>JX1 Castle Siege</h4><div class="studio">Game Studio 1</div></div></div>
+            <div class="card game-card"><div class="thumb">Dau La Mini</div><div class="game-body"><h4>Dau La Mini</h4><div class="studio">Fast Game Studio</div></div></div>
+            <div class="card game-card"><div class="thumb">Kiem The Origin</div><div class="game-body"><h4>Kiem The Origin</h4><div class="studio">Game Studio 1</div></div></div>
+            <div class="card game-card"><div class="thumb">Vo Lam Truyen Ky</div><div class="game-body"><h4>Vo Lam Truyen Ky</h4><div class="studio">VNGGames</div></div></div>
+            <div class="card game-card"><div class="thumb">Gunny Origin</div><div class="game-body"><h4>Gunny Origin</h4><div class="studio">VNGGames</div></div></div>
+            <button class="show-all">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M17.5 14v7M14 17.5h7"/></svg>
+              Show all 12
+            </button>
+          </div>
+        </section>
+
+        <!-- 8 · DATA WIKI -->
+        <section class="section">
+          <div class="sec-head">
+            <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h11l5 5v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M14 4v6h6M8 13h8M8 17h5"/></svg></span>
+            <h3 class="sec-title">Data Wiki</h3>
+            <div class="sec-spacer"></div>
+            <button class="ghost-btn">Open Wiki
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M9 7h8v8"/></svg>
+            </button>
+          </div>
+          <div class="tabs">
+            <span class="tab active">Guideline</span>
+            <span class="tab">Knowledge sharing</span>
+            <span class="tab">Metric definitions</span>
+            <span class="tab">Data sources</span>
+          </div>
+          <div class="grid-4">
+            <div class="card article">
+              <div class="thumb">Data Dictionary</div>
+              <div class="art-body">
+                <span class="tag dash">Guideline</span>
+                <h4>Data Dictionary — Core metrics</h4>
+                <div class="desc">Understand DAU, NRU, ARPPU, Retention… and exactly how each one is calculated.</div>
+                <div class="art-foot"><span class="aav">D</span>Data Platform · Jun 15 · 5 min read</div>
+              </div>
+            </div>
+            <div class="card article">
+              <div class="thumb">Cohort Retention</div>
+              <div class="art-body">
+                <span class="tag dash">Guideline</span>
+                <h4>How to read Cohort Retention</h4>
+                <div class="desc">How to interpret cohort tables and common mistakes when comparing across games.</div>
+                <div class="art-foot"><span class="aav">A</span>Analytics Team · Jun 12 · 7 min read</div>
+              </div>
+            </div>
+            <div class="card article">
+              <div class="thumb">Revenue vs Bookings</div>
+              <div class="art-body">
+                <span class="tag">Metric definitions</span>
+                <h4>Revenue vs Gross Bookings</h4>
+                <div class="desc">When to use each metric, and why net revenue differs from gross bookings.</div>
+                <div class="art-foot"><span class="aav">F</span>Finance Data · Jun 10 · 4 min read</div>
+              </div>
+            </div>
+            <div class="card article">
+              <div class="thumb">New Dataset</div>
+              <div class="art-body">
+                <span class="tag">Data sources</span>
+                <h4>Connecting a new game dataset</h4>
+                <div class="desc">Step-by-step guide to onboard a game's data into the analytics platform.</div>
+                <div class="art-foot"><span class="aav">E</span>Data Eng · Jun 8 · 6 min read</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 9 · BLOG -->
+        <section class="section">
+          <div class="sec-head">
+            <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
+            <h3 class="sec-title">Blog</h3>
+            <div class="sec-spacer"></div>
+            <button class="ghost-btn">View all</button>
+          </div>
+          <div class="blog-grid">
+            <div class="card feature">
+              <div class="thumb">Analytics Platform 2.0</div>
+              <div class="feat-body">
+                <div class="kicker">Jun 12, 2026 · <b>Product</b></div>
+                <h3>Analytics Platform 2.0 — what's new</h3>
+                <p>A faster home, semantic metrics and AI-assisted search. Everything that shipped this quarter, and how to use it.</p>
+              </div>
+            </div>
+            <div class="blog-side">
+              <div class="card blog-item">
+                <div class="bt"></div>
+                <div><div class="kicker">Jun 10, 2026 · <b>News</b></div><h4>Ballistic Hero joins the ecosystem</h4><p>Early data shows strong D1 retention and promising monetization.</p></div>
+              </div>
+              <div class="card blog-item">
+                <div class="bt"></div>
+                <div><div class="kicker">Jun 8, 2026 · <b>Release</b></div><h4>New: Gross Booking dashboard</h4><p>Real-time booking volume and cross-market comparisons.</p></div>
+              </div>
+              <div class="card blog-item">
+                <div class="bt"></div>
+                <div><div class="kicker">Jun 5, 2026 · <b>Insight</b></div><h4>Unlocking enterprise data for agentic AI</h4><p>Your AI agents are only as good as the data behind them.</p></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+
+      <!-- ============ RIGHT RAIL ============ -->
+      <aside class="rail">
+        <!-- A · AI SUMMARY -->
+        <div class="ai-card">
+          <div class="ai-head">
+            <span class="spark"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.4 4.6L18 8l-4.6 1.4L12 14l-1.4-4.6L6 8l4.6-1.4L12 2z"/></svg></span>
+            <span class="t">AI summary</span>
+            <span class="ai-sel">Today <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></span>
+          </div>
+          <div class="ai-row">
+            <span class="ir perf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-6 4 3 6-8"/><path d="M18 6h3v3"/></svg></span>
+            <div><div class="lab">Performance</div><p>Gross Booking reached <b>$12K</b> (+5% vs. yesterday). CCU peaked at <b>8,500</b> during golden hours.</p></div>
+          </div>
+          <div class="ai-row">
+            <span class="ir tech"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a2 2 0 0 0-2 2v1M12 22a2 2 0 0 0 2-2v-1"/><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M4 10H2M4 14H2M22 10h-2M22 14h-2M10 4V2M14 4V2M10 22v-2M14 22v-2"/></svg></span>
+            <div><div class="lab">Technical</div><p>All pipelines running smoothly. 1 minor log delay detected at 02:00 AM <b>(Resolved)</b>.</p></div>
+          </div>
+          <div class="ai-row">
+            <span class="ir rec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V18h6v-1.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/></svg></span>
+            <div><div class="lab">Recommendation</div><p>Launch a 24-hour flash event to boost mid-tier spenders.</p></div>
+          </div>
+        </div>
+
+        <!-- B · GDS WORKSPACE -->
+        <div class="card rail-card">
+          <div class="rail-head">
+            <h3>GDS Workspace</h3>
+            <span class="sub">7d · views</span>
+            <span class="spacer"></span>
+            <a class="lnk">Browse all</a>
+          </div>
+          <div class="gds-row">
+            <span class="gds-spark">
+              <svg width="52" height="24" viewBox="0 0 52 24"><polyline points="0,18 10,15 20,16 30,10 42,8 52,4" fill="none" stroke="#52c41a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <div class="gds-info"><h4>Game Performance Monthly</h4><div class="m">Standard · All studios</div></div>
+            <div class="gds-num"><div class="v num">9.1k</div><div class="d up">▲ +12%</div></div>
+          </div>
+          <div class="gds-row">
+            <span class="gds-spark">
+              <svg width="52" height="24" viewBox="0 0 52 24"><polyline points="0,16 10,17 20,12 30,13 42,9 52,10" fill="none" stroke="#52c41a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <div class="gds-info"><h4>Marketing Funnel Overview</h4><div class="m">Standard · UA Team</div></div>
+            <div class="gds-num"><div class="v num">5.4k</div><div class="d up">▲ +6%</div></div>
+          </div>
+          <div class="gds-row">
+            <span class="gds-spark">
+              <svg width="52" height="24" viewBox="0 0 52 24"><polyline points="0,8 10,10 20,9 30,14 42,13 52,17" fill="none" stroke="#ff4d4f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <div class="gds-info"><h4>Payment &amp; Revenue Realtime</h4><div class="m">Standard · Finance</div></div>
+            <div class="gds-num"><div class="v num">7.8k</div><div class="d down">▼ -2%</div></div>
+          </div>
+        </div>
+
+        <!-- C · QUICK ACTIONS -->
+        <div class="card rail-card">
+          <div class="rail-head"><h3>Quick actions</h3></div>
+          <a class="qa">
+            <span class="qi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 8v8M8 12h8"/></svg></span>
+            <span class="ql">Create new dashboard</span>
+            <span class="qc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></span>
+          </a>
+          <a class="qa">
+            <span class="qi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l1.4 4.6L18 8l-4.6 1.4L12 14l-1.4-4.6L6 8l4.6-1.4L12 2z"/><path d="M5 15l.8 2.4L8 18l-2.2.6L5 21l-.8-2.4L2 18l2.2-.6L5 15z"/></svg></span>
+            <span class="ql">Ask AI about your data</span>
+            <span class="qc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></span>
+          </a>
+          <a class="qa">
+            <span class="qi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span>
+            <span class="ql">Browse metrics catalog</span>
+            <span class="qc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></span>
+          </a>
+        </div>
+
+        <!-- D · TIP -->
+        <div class="tip">
+          <span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V18h6v-1.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/></svg></span>
+          <p>Type your question in the <b>search box above</b> — AI will build the chart for you.</p>
+        </div>
+      </aside>
+    </div>
+  </div>
+</div>
+
+<!-- FLOATING ASK AI -->
+<button class="fab">
+  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.4 4.6L18 8l-4.6 1.4L12 14l-1.4-4.6L6 8l4.6-1.4L12 2z"/><path d="M18.5 13l.7 2.3L21.5 16l-2.3.7-.7 2.3-.7-2.3L15.5 16l2.3-.7.7-2.3z"/></svg>
+  Ask AI
+</button>

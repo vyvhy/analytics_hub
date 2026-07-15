@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Role-adaptive Home — Plan & 3 Options</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --primary:#F05A22;--primaryHover:#F3743F;--tint:#FDEAE3;
+    --ink:#1f1f1f;--muted:#595959;--muted2:#8a8f98;--border:#e5e5e5;--bd:#f0f0f0;
+    --bg:#f5f5f5;--card:#fff;--green:#16a34a;--red:#ff4d4f;
+    --radius:10px;--shadow:0 1px 2px rgba(16,24,40,.05);--shadowmd:0 10px 28px rgba(16,24,40,.09);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1120px;margin:0 auto;padding:40px 28px 80px}
+  .eyebrow{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--primary);background:var(--tint);padding:5px 11px;border-radius:999px}
+  h1{font-size:32px;font-weight:800;letter-spacing:-.02em;margin:16px 0 8px}
+  .lede{font-size:16px;color:var(--muted);max-width:720px;margin:0}
+  h2{font-size:20px;font-weight:700;letter-spacing:-.01em;margin:0 0 4px}
+  .sec{margin-top:44px}
+  .sec-sub{font-size:13.5px;color:var(--muted);margin:0 0 18px}
+  .bar{display:inline-block;width:4px;height:20px;border-radius:2px;background:var(--primary);vertical-align:-3px;margin-right:10px}
+  /* role cards */
+  .roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+  .role{background:var(--card);border:1px solid var(--bd);border-radius:var(--radius);padding:16px 17px;box-shadow:var(--shadow)}
+  .role .rn{font-size:11px;font-weight:700;color:var(--primary);letter-spacing:.04em;text-transform:uppercase}
+  .role b{display:block;font-size:15px;margin:6px 0 5px}
+  .role p{margin:0;font-size:13px;color:var(--muted)}
+  /* viewer */
+  .viewer{background:var(--card);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadowmd);overflow:hidden;margin-top:8px}
+  .vbar{display:flex;flex-wrap:wrap;gap:18px;align-items:center;padding:16px 18px;border-bottom:1px solid var(--bd);background:#fafafa}
+  .vgroup{display:flex;align-items:center;gap:9px}
+  .vlab{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted2)}
+  .tabs{display:inline-flex;gap:6px;flex-wrap:wrap}
+  .tab{border:1px solid var(--border);background:#fff;color:var(--ink);font:inherit;font-size:12.5px;font-weight:600;padding:7px 13px;border-radius:999px;cursor:pointer;transition:.13s}
+  .tab:hover{border-color:#bdbdbd}
+  .tab.on{border-color:var(--primary);color:var(--primary);background:#fff}
+  .tab.opt.on{background:var(--primary);color:#fff}
+  .stage{padding:18px;background:#eceff3}
+  .stage .cap{display:flex;align-items:baseline;gap:10px;margin:0 0 12px;flex-wrap:wrap}
+  .stage .cap b{font-size:15px}
+  .stage .cap span{font-size:13px;color:var(--muted)}
+  .frame{border:1px solid var(--border);border-radius:10px;overflow:hidden;background:#fff;max-height:640px;overflow-y:auto;box-shadow:var(--shadow)}
+  .frame img{width:100%;display:block}
+  .hint{font-size:12px;color:var(--muted2);margin:10px 2px 0}
+  /* compare table */
+  table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;font-size:13.5px}
+  th,td{text-align:left;padding:13px 15px;border-bottom:1px solid var(--bd);vertical-align:top}
+  th{background:#fafafa;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted2)}
+  tr:last-child td{border-bottom:0}
+  td b{font-weight:700}
+  .pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px}
+  .pill.rec{background:#eafae6;color:var(--green)}
+  /* rec callout */
+  .callout{margin-top:26px;background:var(--tint);border:1px solid #f6c6ae;border-radius:12px;padding:18px 20px}
+  .callout b{color:var(--primary)}
+  .callout p{margin:6px 0 0;font-size:14px;color:#7a3a1e}
+  /* next steps */
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:8px}
+  .step{background:var(--card);border:1px solid var(--bd);border-radius:var(--radius);padding:16px}
+  .step .n{width:26px;height:26px;border-radius:50%;background:var(--primary);color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;margin-bottom:9px}
+  .step b{font-size:14px}
+  .step p{margin:4px 0 0;font-size:13px;color:var(--muted)}
+  .foot{margin-top:40px;font-size:12px;color:var(--muted2);border-top:1px solid var(--bd);padding-top:16px}
+  code{background:#fff;border:1px solid var(--bd);border-radius:5px;padding:1px 6px;font-size:12px;font-family:ui-monospace,monospace}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <span class="eyebrow">✦ Analytics Zone · Design plan</span>
+  <h1>Home tự thích ứng theo Role</h1>
+  <p class="lede">Trang Home sẽ tự đổi nội dung theo <b>role của người đăng nhập</b> (biết qua SSO) — <b>không có nút "view as role"</b>. Dưới đây là bối cảnh, 4 nhóm role, và 3 hướng thiết kế để bạn chọn.</p>
+
+  <!-- CONTEXT / ROLES -->
+  <div class="sec">
+    <h2><span class="bar"></span>4 nhóm role — nhu cầu khác nhau</h2>
+    <p class="sec-sub">Home mỗi nhóm nên trả lời đúng câu hỏi họ quan tâm nhất.</p>
+    <div class="roles">
+      <div class="role"><span class="rn">1 · Game / Studio</span><b>Phụ trách 1 game của studio</b><p>Cần KPI của chính game mình (Gross Booking, PU, CVR…) + game trong studio.</p></div>
+      <div class="role"><span class="rn">2 · All-games · FP&A</span><b>Xem được tất cả game</b><p>Góc nhìn portfolio/tài chính: tổng doanh thu, so sánh &amp; xếp hạng giữa các game/studio.</p></div>
+      <div class="role"><span class="rn">3 · Cross-game</span><b>Không sở hữu game nào</b><p>Theo 1 metric xuyên suốt mọi game (Level-up, IAP refund của GS2…) + report chuyên đề.</p></div>
+      <div class="role"><span class="rn">4 · Product · Miniapps</span><b>Ít liên quan game</b><p>KPI sản phẩm/miniapp (MAU, adoption, retention) — "Your miniapps" thay cho "Your games".</p></div>
+    </div>
+  </div>
+
+  <!-- INTERACTIVE VIEWER -->
+  <div class="sec">
+    <h2><span class="bar"></span>Xem 3 options × 4 role</h2>
+    <p class="sec-sub">Chọn <b>Option</b> (hướng thiết kế) và <b>Role</b> để xem Home tương ứng. Mặc định: Option B · All-games.</p>
+    <div class="viewer">
+      <div class="vbar">
+        <div class="vgroup">
+          <span class="vlab">Option</span>
+          <div class="tabs" id="optTabs">
+            <button class="tab opt" data-opt="A">A · Same shell</button>
+            <button class="tab opt on" data-opt="B">B · Adaptive ⭐</button>
+            <button class="tab opt" data-opt="C">C · Command center</button>
+          </div>
+        </div>
+        <div class="vgroup">
+          <span class="vlab">Role</span>
+          <div class="tabs" id="roleTabs">
+            <button class="tab" data-role="game">Game / Studio</button>
+            <button class="tab on" data-role="allgames">All-games (FP&A)</button>
+            <button class="tab" data-role="crossgame">Cross-game</button>
+            <button class="tab" data-role="product">Product / Miniapps</button>
+          </div>
+        </div>
+      </div>
+      <div class="stage">
+        <div class="cap"><b id="capOpt">Option B · Adaptive sections</b><span id="capRole">— All-games (FP&A)</span></div>
+        <div class="frame"><img id="shot" src="B-allgames.png" alt="Home mockup"></div>
+        <p class="hint">Cuộn trong khung để xem hết trang. Mở bản tương tác thật: <code id="live">B-adaptive.html?role=allgames</code> (đổi <code>?role=</code> để chuyển).</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMPARE -->
+  <div class="sec">
+    <h2><span class="bar"></span>So sánh 3 hướng</h2>
+    <p class="sec-sub"></p>
+    <table>
+      <tr><th>Hướng</th><th>Ý tưởng</th><th>Home đổi gì theo role</th><th>Đánh giá</th></tr>
+      <tr>
+        <td><b>A · Same shell</b></td>
+        <td>Giữ nguyên bố cục, chỉ đổi <b>scope/nội dung</b> trong từng ô.</td>
+        <td>Cùng khung; leaderboard / watchlist / miniapps đều là <b>card cùng kiểu</b>, chỉ đổi tiêu đề + dữ liệu.</td>
+        <td>Nhẹ, rẻ nhất. Nhưng 4 role hơi <i>giống nhau</i>.</td>
+      </tr>
+      <tr>
+        <td><b>B · Adaptive sections</b> <span class="pill rec">Khuyến nghị</span></td>
+        <td>Section <b>reflow theo role</b> — mỗi role có section riêng đúng việc.</td>
+        <td>FP&A → <b>bảng leaderboard thật</b>; Cross-game → <b>watchlist metric xuyên game + reports</b> (bỏ Your games); Product → <b>Your miniapps</b>; Game → như hiện tại.</td>
+        <td>Sát 4 nhu cầu nhất, vẫn 1 hệ IUAI, ship được.</td>
+      </tr>
+      <tr>
+        <td><b>C · Command center</b></td>
+        <td><b>Banner role</b> + KPI band lớn + cụm card curated theo job.</td>
+        <td>Mỗi role như 1 "trung tâm chỉ huy": banner "PORTFOLIO / CROSS-GAME COMMAND CENTER", số to, chart làm tâm điểm.</td>
+        <td>Ấn tượng/pitch tốt nhất. Đổi nhiều, lâu &amp; khó bảo trì hơn.</td>
+      </tr>
+    </table>
+    <div class="callout">
+      <b>Gợi ý: chọn B.</b>
+      <p>B khớp nhất với 4 role bạn mô tả mà vẫn khả thi. Nếu muốn "wow" hơn có thể <b>mượn banner role của C</b> ghép vào B.</p>
+    </div>
+  </div>
+
+  <!-- NEXT STEPS -->
+  <div class="sec">
+    <h2><span class="bar"></span>Bước tiếp theo</h2>
+    <p class="sec-sub">Sau khi bạn chốt, tôi mới đụng file thật <code>analytics-home-v2.html</code>.</p>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><b>Chọn hướng</b><p>A / B / C — hoặc trộn (vd "B + banner role của C").</p></div>
+      <div class="step"><div class="n">2</div><b>Chọn phạm vi</b><p>Làm cả 4 role luôn, hay 2 role tương phản trước (Game vs FP&A) để chốt pattern.</p></div>
+      <div class="step"><div class="n">3</div><b>Tôi implement</b><p>Gắn archetype vào user, refactor render Home theo role, verify từng role, không vỡ view khác.</p></div>
+    </div>
+  </div>
+
+  <p class="foot">Mockup là file tĩnh tự chứa trong <code>design-demos/role-home/</code>. Role trong prototype chọn qua <code>?role=game|allgames|crossgame|product</code> chỉ để xem — sản phẩm thật tự nhận role từ đăng nhập, không có nút chuyển.</p>
+
+</div>
+
+<script>
+(function(){
+  var opt='B', role='allgames';
+  var OPT_NAME={A:'Option A · Same shell',B:'Option B · Adaptive sections',C:'Option C · Command center'};
+  var OPT_FILE={A:'A-sameshell.html',B:'B-adaptive.html',C:'C-rolefirst.html'};
+  var ROLE_NAME={game:'Game / Studio',allgames:'All-games (FP&A)',crossgame:'Cross-game',product:'Product / Miniapps'};
+  var shot=document.getElementById('shot'), capOpt=document.getElementById('capOpt'), capRole=document.getElementById('capRole'), live=document.getElementById('live');
+  function render(){
+    shot.src=opt+'-'+role+'.png';
+    shot.alt=OPT_NAME[opt]+' — '+ROLE_NAME[role];
+    capOpt.textContent=OPT_NAME[opt];
+    capRole.textContent='— '+ROLE_NAME[role];
+    live.textContent=OPT_FILE[opt]+'?role='+role;
+  }
+  document.getElementById('optTabs').addEventListener('click',function(e){ var b=e.target.closest('.tab'); if(!b)return; opt=b.dataset.opt; this.querySelectorAll('.tab').forEach(function(x){x.classList.toggle('on',x===b);}); render(); });
+  document.getElementById('roleTabs').addEventListener('click',function(e){ var b=e.target.closest('.tab'); if(!b)return; role=b.dataset.role; this.querySelectorAll('.tab').forEach(function(x){x.classList.toggle('on',x===b);}); render(); });
+  render();
+})();
+</script>
+</body>
+</html>

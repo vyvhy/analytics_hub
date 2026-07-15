@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Customize Home — concept demo</title>
+<style>
+:root{--primary:#F05A22;--ink:#1f1f1f;--muted:#595959;--muted2:#8c8c8c;--bd:#ececec;--bg:#f5f5f5;
+  --green:#52c41a;--red:#ff4d4f;--navy:#1b2430;--font:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 24px 80px}
+
+/* banner */
+.banner{display:flex;align-items:baseline;gap:12px;margin:6px 0 16px}
+.banner .pill{font-size:11px;font-weight:800;letter-spacing:.12em;color:#fff;background:var(--primary);padding:4px 10px;border-radius:6px}
+.banner p{margin:0;color:var(--muted);font-size:13px}
+
+/* top bar */
+.top{display:flex;align-items:center;gap:16px;margin-bottom:18px}
+.top .greet h1{margin:0;font-size:24px;font-weight:800;letter-spacing:-.02em}
+.top .greet .sub{font-size:13px;color:var(--muted2);font-weight:500;margin-top:3px;display:flex;gap:8px;align-items:center}
+.scope-badge{font-size:11px;font-weight:700;background:#fff2ec;color:var(--primary);padding:3px 9px;border-radius:20px}
+.top .grow{flex:1}
+.persona-sel{display:flex;align-items:center;gap:9px;background:#fff;border:1px solid var(--bd);border-radius:12px;padding:7px 12px;cursor:pointer;position:relative}
+.persona-sel .av{width:30px;height:30px;border-radius:50%;color:#fff;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center}
+.persona-sel .pt{display:flex;flex-direction:column;line-height:1.2}
+.persona-sel .pt b{font-size:13px}.persona-sel .pt small{font-size:11px;color:var(--muted2)}
+.persona-menu{position:absolute;top:calc(100% + 6px);right:0;width:280px;background:#fff;border:1px solid var(--bd);border-radius:12px;box-shadow:0 18px 44px rgba(15,23,42,.18);padding:6px;z-index:50;display:none}
+.persona-menu.on{display:block}
+.persona-menu button{width:100%;display:flex;align-items:center;gap:10px;padding:9px 10px;border:0;background:none;border-radius:9px;cursor:pointer;text-align:left;font-family:inherit}
+.persona-menu button:hover{background:#f5f5f5}
+.persona-menu .av{width:28px;height:28px;border-radius:50%;color:#fff;font-weight:700;font-size:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.persona-menu .pt b{font-size:12.5px;display:block}.persona-menu .pt small{font-size:11px;color:var(--muted2)}
+.btn{border:1px solid var(--bd);background:#fff;border-radius:10px;padding:9px 15px;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:7px}
+.btn:hover{border-color:#f6c4ad}
+.btn.pri{background:var(--primary);color:#fff;border-color:var(--primary)}
+.btn.pri:hover{background:#e14e18}
+
+/* edit toolbar */
+.editbar{background:#fff;border:1px dashed var(--primary);border-radius:14px;padding:12px 14px;margin-bottom:16px;display:none;gap:14px;align-items:flex-start;flex-wrap:wrap}
+.editbar.on{display:flex}
+.editbar .col{display:flex;flex-direction:column;gap:7px}
+.editbar .cap{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted2)}
+.chips{display:flex;gap:7px;flex-wrap:wrap}
+.chip{border:1px solid var(--bd);background:#fff;border-radius:20px;padding:6px 12px;font-size:12.5px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.chip:hover{border-color:#f6c4ad;background:#fff8f4}
+.chip.tmpl{background:#f5f3ff;border-color:#e9e4ff;color:#6d28d9}
+.chip.add{border-style:dashed}
+.chip.add.dis{opacity:.4;cursor:not-allowed}
+.editbar .grow{flex:1}
+
+/* board */
+.board{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.widget{background:#fff;border:1px solid var(--bd);border-radius:16px;padding:16px 17px;position:relative;box-shadow:0 1px 2px rgba(20,20,25,.04),0 6px 18px rgba(20,20,25,.045);transition:box-shadow .2s}
+.widget.w2{grid-column:span 2}
+.editing .widget{border-style:dashed;border-color:#f0b79c}
+.widget .wh{display:flex;align-items:center;gap:9px;margin-bottom:13px}
+.widget .wh .wic{width:28px;height:28px;border-radius:8px;background:#fff2ec;color:var(--primary);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.widget .wh .wic svg{width:16px;height:16px}
+.widget .wh h3{margin:0;font-size:15px;font-weight:700}
+.widget .wh .grow{flex:1}
+.widget .wh .wsub{font-size:12px;color:var(--muted2)}
+.drag-h{cursor:grab;color:var(--muted2);display:none;padding:2px}
+.editing .drag-h{display:inline-flex}
+.wrm{display:none;position:absolute;top:11px;right:12px;width:24px;height:24px;border-radius:50%;border:0;background:#fff2f2;color:var(--red);font-size:13px;cursor:pointer;align-items:center;justify-content:center}
+.editing .wrm{display:inline-flex}
+.widget.drop-into{outline:2px dashed var(--primary);outline-offset:2px}
+.widget.dragging{opacity:.4}
+
+/* widget inner bits */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.kpi{border:1px solid #f2f2f2;border-radius:11px;padding:11px 12px}
+.kpi .l{font-size:11px;color:var(--muted2);font-weight:600}
+.kpi .v{font-size:20px;font-weight:800;letter-spacing:-.01em;margin:5px 0 3px}
+.kpi .d{font-size:11.5px;font-weight:700}.kpi .d.up{color:var(--green)}.kpi .d.down{color:var(--red)}
+.spark{width:100%;height:44px;display:block}
+.mrow{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #f4f4f4;font-size:13px}
+.mrow:last-child{border-bottom:0}
+.mrow .nm{font-weight:600}.mrow .mt{font-size:11.5px;color:var(--muted2)}
+.pill-list{display:flex;flex-direction:column;gap:8px}
+.mini{display:flex;gap:10px}
+.mini .mc{flex:1;border:1px solid #f2f2f2;border-radius:11px;padding:10px 11px}
+.mini .mc .badge{font-size:9.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#4f46e5;background:#eef2ff;padding:2px 6px;border-radius:5px}
+.mini .mc b{display:block;font-size:13px;margin-top:7px}
+.mini .mc small{font-size:11px;color:var(--muted2)}
+.dark{background:radial-gradient(120% 120% at 88% -10%,rgba(240,90,34,.30),transparent 46%),linear-gradient(165deg,#232f3e,#171e28);color:#eef0f3;border:1px solid rgba(255,255,255,.06)}
+.dark .wh h3{color:#fff}.dark .wh .wic{background:rgba(240,90,34,.18);color:#ffb193}
+.dark .lead{font-size:14px;line-height:1.45;color:#eef0f3;margin:0 0 10px}.dark .lead b{color:#fff}.dark .lead .up{color:#7fe05a;font-weight:700}
+.dark .arow{font-size:12.5px;color:rgba(255,255,255,.82);padding:5px 0;display:flex;gap:8px}
+.dark .arow .dot{width:6px;height:6px;border-radius:50%;margin-top:6px;flex-shrink:0}
+.bars{display:flex;align-items:flex-end;gap:14px;height:110px;padding-top:8px}
+.bars .bg{flex:1;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px}
+.bars .bar{width:60%;border-radius:5px 5px 0 0;background:var(--primary)}
+.bars .bl{font-size:11px;color:var(--muted2)}
+.stat-big{font-size:32px;font-weight:800;letter-spacing:-.02em}
+.stat-sub{font-size:12.5px;color:var(--muted);margin-top:2px}.stat-sub .up{color:var(--green);font-weight:700}
+.status-row{display:flex;align-items:center;gap:9px;padding:7px 0;font-size:13px}
+.status-row .sd{width:8px;height:8px;border-radius:50%}
+.gsel{margin-left:auto;font-size:12px;color:var(--muted);background:#fafafa;border:1px solid var(--bd);border-radius:8px;padding:4px 9px;cursor:pointer}
+
+.empty{grid-column:span 2;text-align:center;padding:50px 20px;color:var(--muted2);border:2px dashed var(--bd);border-radius:16px}
+.hint{background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:10px 14px;font-size:12.5px;color:#92600a;margin-bottom:14px;display:flex;gap:9px;align-items:center}
+@media(max-width:800px){.board{grid-template-columns:1fr}.widget.w2{grid-column:span 1}.kpis{grid-template-columns:1fr 1fr}}
+</style></head>
+<body>
+
+<div class="wrap">
+  <div class="banner"><span class="pill">CONCEPT DEMO</span><p><b>Customize Home</b> — user tự set up view · scoped theo access. Đổi persona để thấy phạm vi khác nhau · bấm <b>Customize</b> để sắp xếp.</p></div>
+
+  <div class="top">
+    <div class="greet"><h1 id="greet">Good morning, Vy</h1><div class="sub"><span id="roleLine">GPP Platform · Apollo</span><span class="scope-badge" id="scopeBadge">Cross-game</span></div></div>
+    <div class="grow"></div>
+    <div class="persona-sel" onclick="togglePersonaMenu(event)">
+      <span class="av" id="pav">V</span>
+      <span class="pt"><b id="pnm">Vy</b><small id="pdept">GPP Platform</small></span>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8c8c8c" stroke-width="2.2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
+      <div class="persona-menu" id="personaMenu"></div>
+    </div>
+    <button class="btn pri" id="editBtn" onclick="toggleEdit()">✎ Customize</button>
+  </div>
+
+  <div class="hint" id="editHint" style="display:none">✎ You're customizing your home — drag the ⠿ handle to reorder, ✕ to remove, or add widgets / apply a template below. Only data you're allowed to see is offered.</div>
+
+  <div class="editbar" id="editbar">
+    <div class="col">
+      <span class="cap">Start from a template</span>
+      <div class="chips" id="templateChips"></div>
+    </div>
+    <div class="col" style="flex:1;min-width:260px">
+      <span class="cap">Add a widget</span>
+      <div class="chips" id="catalogChips"></div>
+    </div>
+    <div class="col">
+      <span class="cap">&nbsp;</span>
+      <button class="btn" onclick="resetDefault()">↺ Reset to default</button>
+    </div>
+  </div>
+
+  <div class="board" id="board"></div>
+</div>
+
+<script>
+// ---------- data ----------
+const STUDIOS={
+  'Game Studio Dreamers':['Nghich Thuy Han'],
+  'Game Studio 1':['JX1 Castle Siege','Kiem The Origin'],
+  'VNGGames':['Vo Lam Truyen Ky','Gunny Origin','Au Di Nhe'],
+};
+const ALL_GAMES=[].concat(...Object.values(STUDIOS)).concat(['Lineage 2 Mobile','Dau La Mini','Dau Truong Chan Ly','Tay Du VNG','Roblox VN','Play Together VNG']);
+
+// persona: name, dept, roleLabel, scope: {type, games}, color, initial, defaultWidgets
+const PERSONAS={
+  minh:{name:'Minh',full:'Minh Tran',dept:'Game Studio 1',role:'Game Analyst · Member',color:'#0284c7',init:'M',
+        scopeType:'member', games:['Kiem The Origin'], scopeText:'1 game', canCustomize:true,
+        def:['ai','kpi','gamePerf','fav','recent']},
+  khoa:{name:'Khoa',full:'Khoa Le',dept:'Game Studio 1',role:'Product Manager · Studio',color:'#F05A22',init:'K',
+        scopeType:'studio', games:STUDIOS['Game Studio 1'], scopeText:'Studio (2 games)', canCustomize:true,
+        def:['kpi','crossGame','fav','gamePerf','recent']},
+  an:{name:'An',full:'An Nguyen',dept:'Finance · FP&A',role:'FP&A Lead',color:'#7c3aed',init:'A',
+        scopeType:'all', games:ALL_GAMES, scopeText:'All games', canCustomize:true,
+        def:['revenue','kpi','crossGame','fav']},
+  vy:{name:'Vy',full:'Vy. Vũ Hồ Yến',dept:'GPP Platform',role:'GPP Platform · Apollo',color:'#ea580c',init:'V',
+        scopeType:'product', games:ALL_GAMES, scopeText:'Cross-game', canCustomize:true,
+        def:['kpi','crossGame','fav','wiki']},
+};
+
+// widget catalog
+const CATALOG={
+  ai:{title:"Today's insight",icon:'spark',size:2,dark:true},
+  kpi:{title:'Key metrics',icon:'grid',size:2},
+  gamePerf:{title:'Game performance',icon:'game',size:1,needsGame:true},
+  crossGame:{title:'Cross-game comparison',icon:'bars',size:2},
+  fav:{title:'Favourite dashboards',icon:'star',size:1},
+  recent:{title:'Recent views',icon:'clock',size:1},
+  wiki:{title:'Data Wiki',icon:'book',size:1},
+  revenue:{title:'Revenue & finance',icon:'money',size:1},
+  pipeline:{title:'Pipeline health',icon:'pulse',size:1},
+};
+const TEMPLATES={
+  'Overview':['ai','kpi','crossGame','fav'],
+  'Analyst':['kpi','gamePerf','recent','wiki'],
+  'Marketing':['kpi','crossGame','fav','recent'],
+};
+
+const ICONS={
+  spark:'<path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6z"/>',
+  grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  game:'<rect x="3" y="7" width="18" height="11" rx="3"/><path d="M8 12h3M9.5 10.5v3"/><circle cx="16" cy="11.5" r=".6"/><circle cx="17.5" cy="13.5" r=".6"/>',
+  bars:'<path d="M4 20V10M10 20V4M16 20v-7M22 20V8"/>',
+  star:'<path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  book:'<path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z"/><path d="M8 3v18"/>',
+  money:'<circle cx="12" cy="12" r="9"/><path d="M14.5 9.5A2.5 2.5 0 0 0 12 8c-1.4 0-2.5.8-2.5 2s1.1 2 2.5 2 2.5.8 2.5 2-1.1 2-2.5 2a2.5 2.5 0 0 1-2.5-1.5M12 6.5v11"/>',
+  pulse:'<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+  drag:'<circle cx="9" cy="6" r="1.4"/><circle cx="15" cy="6" r="1.4"/><circle cx="9" cy="12" r="1.4"/><circle cx="15" cy="12" r="1.4"/><circle cx="9" cy="18" r="1.4"/><circle cx="15" cy="18" r="1.4"/>',
+};
+function ic(n,cls){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" class="'+(cls||'')+'">'+(ICONS[n]||'')+'</svg>';}
+
+// ---------- state ----------
+let cur='vy', editing=false;
+let layout=[]; // widget ids in order
+let gamePick={}; // per persona chosen game for gamePerf
+
+function LKEY(){return 'chDemo:'+cur;}
+function load(){ try{var s=JSON.parse(localStorage.getItem(LKEY())); if(s&&s.layout){layout=s.layout; gamePick[cur]=s.game;} else def();}catch(e){def();} }
+function def(){ layout=PERSONAS[cur].def.slice(); }
+function save(){ try{localStorage.setItem(LKEY(),JSON.stringify({layout:layout,game:gamePick[cur]}));}catch(e){} }
+
+function switchPersona(k){ cur=k; editing=false; document.getElementById('editbar').classList.remove('on'); document.getElementById('editHint').style.display='none'; document.querySelector('.board').classList.remove('editing'); document.getElementById('editBtn').textContent='✎ Customize'; load(); paintTop(); render(); closePersonaMenu(); }
+function toggleEdit(){ editing=!editing; document.getElementById('editbar').classList.toggle('on',editing); document.getElementById('editHint').style.display=editing?'flex':'none'; document.querySelector('.board').classList.toggle('editing',editing); document.getElementById('editBtn').textContent=editing?'✓ Done':'✎ Customize'; render(); }
+function addWidget(id){ if(layout.includes(id))return; layout.push(id); save(); render(); }
+function removeWidget(id){ layout=layout.filter(x=>x!==id); save(); render(); }
+function applyTemplate(k){ layout=TEMPLATES[k].slice(); save(); render(); }
+function resetDefault(){ def(); save(); render(); }
+function setGame(g){ gamePick[cur]=g; save(); render(); }
+
+// ---------- persona menu ----------
+function togglePersonaMenu(e){ e.stopPropagation(); var m=document.getElementById('personaMenu'); m.classList.toggle('on'); }
+function closePersonaMenu(){ var m=document.getElementById('personaMenu'); if(m)m.classList.remove('on'); }
+document.addEventListener('click',closePersonaMenu);
+
+function paintTop(){
+  var p=PERSONAS[cur];
+  document.getElementById('greet').textContent='Good morning, '+p.name;
+  document.getElementById('roleLine').textContent=p.role;
+  document.getElementById('scopeBadge').textContent=p.scopeText;
+  document.getElementById('pav').textContent=p.init; document.getElementById('pav').style.background=p.color;
+  document.getElementById('pnm').textContent=p.name; document.getElementById('pdept').textContent=p.dept;
+  var m=document.getElementById('personaMenu');
+  m.innerHTML=Object.keys(PERSONAS).map(function(k){var x=PERSONAS[k];
+    return '<button onclick="switchPersona(\''+k+'\')"><span class="av" style="background:'+x.color+'">'+x.init+'</span><span class="pt"><b>'+x.full+'</b><small>'+x.role+' · '+x.scopeText+'</small></span></button>';}).join('');
+}
+
+// ---------- edit bar ----------
+function paintEditBar(){
+  document.getElementById('templateChips').innerHTML=Object.keys(TEMPLATES).map(function(t){return '<button class="chip tmpl" onclick="applyTemplate(\''+t+'\')">▦ '+t+'</button>';}).join('');
+  document.getElementById('catalogChips').innerHTML=Object.keys(CATALOG).map(function(id){var added=layout.includes(id);
+    return '<button class="chip add'+(added?' dis':'')+'" '+(added?'disabled':'onclick="addWidget(\''+id+'\')"')+'>'+(added?'✓ ':'+ ')+CATALOG[id].title+'</button>';}).join('');
+}
+
+// ---------- widget bodies ----------
+function sparkSVG(color,up){var pts=up?'0,40 30,34 60,36 90,24 120,26 150,14 180,16 210,6':'0,10 30,14 60,12 90,20 120,18 150,26 180,28 210,36';
+  return '<svg class="spark" viewBox="0 0 210 46" preserveAspectRatio="none"><polyline points="'+pts+'" fill="none" stroke="'+color+'" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';}
+function games(){return PERSONAS[cur].games;}
+function curGame(){var g=gamePick[cur]; if(!g||games().indexOf(g)<0)g=games()[0]; return g;}
+
+function body(id){
+  var p=PERSONAS[cur];
+  if(id==='ai') return '<p class="lead">Gross Booking reached <b>$12K</b> <span class="up">(+5%)</span> vs yesterday · CCU peaked at <b>8,500</b>.</p>'
+    +'<div class="arow"><span class="dot" style="background:#38bdf8"></span>All pipelines healthy · 1 minor log delay (resolved)</div>'
+    +'<div class="arow"><span class="dot" style="background:#fbbf24"></span>Recommendation — launch a 24h flash event for mid-tier spenders</div>';
+  if(id==='kpi') return '<div class="kpis">'
+    +'<div class="kpi"><div class="l">Gross Booking</div><div class="v">1.2B</div><div class="d down">▼ 50.1%</div></div>'
+    +'<div class="kpi"><div class="l">AOV</div><div class="v">23.2K</div><div class="d up">▲ 10.1%</div></div>'
+    +'<div class="kpi"><div class="l">PU</div><div class="v">6,329</div><div class="d up">▲ 10.1%</div></div>'
+    +'<div class="kpi"><div class="l">CVR%</div><div class="v">87.3%</div><div class="d up">▲ 10.1%</div></div></div>';
+  if(id==='gamePerf'){var g=curGame(); var opts=games().map(function(x){return '<option'+(x===g?' selected':'')+'>'+x+'</option>';}).join('');
+    return '<div style="display:flex;align-items:center;margin:-4px 0 10px"><span style="font-weight:700;font-size:14px">'+g+'</span>'
+      +(games().length>1?'<select class="gsel" onchange="setGame(this.value)">'+opts+'</select>':'')+'</div>'
+      +'<div class="stat-big">$342K</div><div class="stat-sub"><span class="up">▲ 8.4%</span> revenue · 7 days</div>'+sparkSVG('#F05A22',true);}
+  if(id==='crossGame'){var gs=games().slice(0,4); var h=[70,54,88,46];
+    return '<div class="bars">'+gs.map(function(x,i){return '<div class="bg"><div class="bar" style="height:'+h[i%4]+'%;background:'+(i%2?'#1677ff':'#F05A22')+'"></div><div class="bl">'+x.split(' ')[0]+'</div></div>';}).join('')+'</div>';}
+  if(id==='fav') return '<div class="mini"><div class="mc"><span class="badge">Dashboard</span><b>KPI Overview</b><small>My workspace</small></div><div class="mc"><span class="badge">Dashboard</span><b>Marketing</b><small>GDS workspace</small></div></div>';
+  if(id==='recent') return '<div class="pill-list"><div class="mrow"><span class="nm">Revenue Deep-dive</span><span class="mt">2h ago</span></div><div class="mrow"><span class="nm">'+curGame()+'</span><span class="mt">30m ago</span></div><div class="mrow"><span class="nm">KPI Overview — NTH</span><span class="mt">1h ago</span></div></div>';
+  if(id==='wiki') return '<div class="pill-list"><div class="mrow"><span class="nm">Data Dictionary — Core metrics</span><span class="mt">5 min</span></div><div class="mrow"><span class="nm">How to read Cohort Retention</span><span class="mt">7 min</span></div></div>';
+  if(id==='revenue') return '<div class="stat-big">$4.7M</div><div class="stat-sub"><span class="up">▲ 6.2%</span> net revenue · MTD (all games)</div>'+sparkSVG('#7c3aed',true);
+  if(id==='pipeline') return '<div class="status-row"><span class="sd" style="background:#52c41a"></span> Ingestion — healthy</div><div class="status-row"><span class="sd" style="background:#52c41a"></span> Transform — healthy</div><div class="status-row"><span class="sd" style="background:#faad14"></span> 1 log delay — resolved</div>';
+  return '';
+}
+
+// ---------- render ----------
+function render(){
+  paintEditBar();
+  var board=document.getElementById('board');
+  if(!layout.length){ board.innerHTML='<div class="empty">No widgets yet.<br>Add widgets or pick a template above to build your home.</div>'; return; }
+  board.innerHTML=layout.map(function(id,idx){var w=CATALOG[id]; if(!w)return '';
+    var sub = (id==='crossGame'||id==='revenue')?'<span class="wsub">'+PERSONAS[cur].scopeText+'</span>':'';
+    return '<article class="widget'+(w.size===2?' w2':'')+(w.dark?' dark':'')+'" draggable="'+editing+'" data-idx="'+idx+'">'
+      +'<button class="wrm" title="Remove" onclick="removeWidget(\''+id+'\')">✕</button>'
+      +'<div class="wh"><span class="drag-h">'+ic('drag')+'</span><span class="wic">'+ic(w.icon)+'</span><h3>'+w.title+'</h3><span class="grow"></span>'+sub+'</div>'
+      +body(id)+'</article>';
+  }).join('');
+  if(editing) wireDnD();
+}
+
+// drag & drop reorder
+let dragFrom=null;
+function wireDnD(){
+  document.querySelectorAll('.widget').forEach(function(el){
+    el.addEventListener('dragstart',function(){dragFrom=+el.dataset.idx; el.classList.add('dragging');});
+    el.addEventListener('dragend',function(){el.classList.remove('dragging'); document.querySelectorAll('.widget').forEach(function(w){w.classList.remove('drop-into');});});
+    el.addEventListener('dragover',function(e){e.preventDefault(); el.classList.add('drop-into');});
+    el.addEventListener('dragleave',function(){el.classList.remove('drop-into');});
+    el.addEventListener('drop',function(e){e.preventDefault(); var to=+el.dataset.idx; if(dragFrom===null||dragFrom===to)return;
+      var it=layout.splice(dragFrom,1)[0]; layout.splice(to,0,it); dragFrom=null; save(); render();});
+  });
+}
+
+// init
+load(); paintTop(); render();
+</script>
+</body></html>

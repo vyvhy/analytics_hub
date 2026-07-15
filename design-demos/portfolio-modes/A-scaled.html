@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Portfolio — Direction A · One layout, scaled</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,450;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --primary:#F05A22; --primaryHover:#F3743F; --primaryActive:#D8410F; --primaryBg:#FDEAE3;
+    --ink:#1f1f1f; --muted:#595959; --muted2:#8a8f98;
+    --border:#d9d9d9; --border2:#f0f0f0; --hair:#ececec;
+    --bg:#f5f5f5; --card:#fff; --pos:#52c41a; --neg:#ff4d4f;
+    --r-lg:12px; --r-md:8px; --r-sm:6px;
+    --shadow:0 1px 2px rgba(16,24,40,.05);
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:'Inter','IBM Plex Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    font-size:14px; line-height:1.5;
+    font-variant-numeric:tabular-nums; font-feature-settings:"tnum" 1,"cv05" 1;
+  }
+  ::selection{background:var(--primaryBg);}
+  .num{font-variant-numeric:tabular-nums;}
+  svg.ic{width:16px;height:16px;display:block;flex:none;}
+
+  .page{max-width:880px;margin:0 auto;padding:24px 20px 72px;}
+
+  /* ---- Mode toggle ---- */
+  .modebar{display:flex;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap;}
+  .modebar .lbl{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted2);}
+  .seg{display:inline-flex;background:#fff;border:1px solid var(--border);border-radius:var(--r-md);padding:3px;box-shadow:var(--shadow);}
+  .seg button{
+    appearance:none;border:0;background:transparent;cursor:pointer;
+    font:inherit;font-weight:500;font-size:13px;color:var(--muted);
+    padding:6px 14px;border-radius:6px;white-space:nowrap;transition:.12s;
+  }
+  .seg button:hover{color:var(--ink);}
+  .seg button[aria-selected="true"]{background:var(--primary);color:#fff;box-shadow:0 1px 2px rgba(216,65,15,.28);}
+
+  /* ---- Card ---- */
+  .card{background:var(--card);border:1px solid var(--border2);border-radius:var(--r-lg);box-shadow:var(--shadow);overflow:hidden;}
+  .card-pad{padding:20px 22px;}
+
+  /* header */
+  .phead{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;border-bottom:1px solid var(--hair);}
+  .phead h1{margin:0;font-size:18px;font-weight:600;letter-spacing:-.01em;}
+  .phead .sub{margin-top:3px;font-size:12.5px;color:var(--muted);}
+
+  /* scope chip (mode 1) */
+  .chip{
+    display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 12px;
+    border:1px solid var(--border);border-radius:var(--r-md);background:#fff;
+    font-size:13px;font-weight:500;color:var(--ink);white-space:nowrap;
+  }
+  .chip .dot{width:7px;height:7px;border-radius:50%;background:var(--primary);flex:none;}
+  .chip .n{color:var(--muted2);font-weight:600;}
+
+  /* scope dropdown (mode 2) */
+  .scope{position:relative;}
+  .scope-btn{
+    display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 10px 0 12px;
+    border:1px solid var(--border);border-radius:var(--r-md);background:#fff;cursor:pointer;
+    font:inherit;font-size:13px;font-weight:500;color:var(--ink);white-space:nowrap;transition:.12s;
+  }
+  .scope-btn:hover{border-color:#c4c4c4;}
+  .scope-btn .dot{width:7px;height:7px;border-radius:50%;background:var(--primary);flex:none;}
+  .scope-btn .n{color:var(--muted2);font-weight:600;}
+  .scope-btn svg{color:var(--muted2);transition:transform .15s;}
+  .scope[data-open="true"] .scope-btn{border-color:var(--primary);box-shadow:0 0 0 3px var(--primaryBg);}
+  .scope[data-open="true"] .scope-btn svg{transform:rotate(180deg);}
+  .menu{
+    position:absolute;top:calc(100% + 6px);right:0;z-index:30;width:280px;
+    background:#fff;border:1px solid var(--border);border-radius:var(--r-md);
+    box-shadow:0 8px 24px rgba(16,24,40,.12),0 2px 6px rgba(16,24,40,.06);
+    padding:6px;max-height:340px;overflow:auto;display:none;
+  }
+  .scope[data-open="true"] .menu{display:block;}
+  .menu .grp{font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted2);padding:8px 10px 4px;}
+  .menu .opt{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:7px 10px;border-radius:6px;cursor:pointer;font-size:13px;color:var(--ink);
+  }
+  .menu .opt:hover{background:#faf7f5;}
+  .menu .opt[aria-selected="true"]{background:var(--primaryBg);color:var(--primaryActive);font-weight:600;}
+  .menu .opt .c{font-size:12px;color:var(--muted2);font-weight:600;}
+  .menu .opt[aria-selected="true"] .c{color:var(--primaryActive);}
+  .menu .sep{height:1px;background:var(--hair);margin:5px 4px;}
+
+  /* KPI strip */
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-bottom:1px solid var(--hair);}
+  .kpi{padding:16px 22px;border-right:1px solid var(--hair);}
+  .kpi:last-child{border-right:0;}
+  .kpi .k{font-size:11px;font-weight:500;letter-spacing:.02em;color:var(--muted2);text-transform:uppercase;}
+  .kpi .v{margin-top:6px;font-size:23px;font-weight:600;letter-spacing:-.02em;line-height:1.1;}
+  .kpi .cmp{margin-top:5px;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:5px;}
+  .kpi.big .v{font-size:25px;}
+  .delta{font-weight:600;display:inline-flex;align-items:center;gap:2px;}
+  .delta.up{color:var(--pos);}
+  .delta.dn{color:var(--neg);}
+  .delta svg{width:11px;height:11px;}
+
+  /* section titles */
+  .sec-hd{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px;}
+  .sec-hd .t{font-size:13px;font-weight:600;color:var(--ink);}
+  .sec-hd .axis{font-size:11.5px;color:var(--muted2);}
+
+  /* bar chart */
+  .bars{display:flex;flex-direction:column;gap:9px;}
+  .bar{display:grid;grid-template-columns:150px 1fr 74px;align-items:center;gap:12px;cursor:default;padding:2px 4px;border-radius:6px;transition:background .12s;}
+  .bar:hover{background:#faf7f5;}
+  .bar .name{font-size:12.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .bar .track{height:16px;background:var(--border2);border-radius:4px;overflow:hidden;}
+  .bar .fill{height:100%;background:var(--primary);border-radius:4px;transition:width .45s cubic-bezier(.2,.7,.2,1),background .12s;min-width:2px;}
+  .bar:hover .fill{background:var(--primaryHover);}
+  .bar .val{font-size:12.5px;font-weight:600;text-align:right;color:var(--ink);}
+
+  /* leaderboard */
+  .tbl-wrap{overflow-x:auto;}
+  table.lb{width:100%;border-collapse:collapse;font-size:13px;}
+  table.lb th{
+    text-align:left;font-size:10.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;
+    color:var(--muted2);padding:0 12px 9px;border-bottom:1px solid var(--hair);white-space:nowrap;
+  }
+  table.lb th.r,table.lb td.r{text-align:right;}
+  table.lb td{padding:11px 12px;border-bottom:1px solid var(--hair);white-space:nowrap;}
+  table.lb tbody tr{cursor:pointer;transition:background .1s;}
+  table.lb tbody tr:hover{background:#faf7f5;}
+  table.lb tbody tr:last-child td{border-bottom:0;}
+  table.lb .rk{color:var(--muted2);font-weight:600;width:26px;}
+  table.lb .gm{font-weight:500;color:var(--ink);}
+  table.lb .st{color:var(--muted);font-size:12px;}
+  table.lb .gb{font-weight:600;}
+  table.lb .pct-cell{width:120px;}
+  .pctbar{display:flex;align-items:center;gap:8px;justify-content:flex-end;}
+  .pctbar .pt{height:6px;width:52px;background:var(--border2);border-radius:3px;overflow:hidden;}
+  .pctbar .pf{height:100%;background:#f0a488;border-radius:3px;}
+  .pctbar .pl{color:var(--muted);font-size:12px;min-width:38px;text-align:right;}
+  .spark{display:block;}
+
+  .lb-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 12px 2px;flex-wrap:wrap;}
+  .viewall{
+    appearance:none;background:transparent;border:0;font:inherit;font-size:12.5px;font-weight:600;
+    color:var(--primary);cursor:pointer;display:inline-flex;align-items:center;gap:5px;padding:4px 2px;
+  }
+  .viewall:hover{color:var(--primaryActive);text-decoration:underline;}
+  .note{font-size:11.5px;color:var(--muted2);line-height:1.45;}
+
+  .drill{margin-top:14px;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;min-height:16px;}
+  .drill b{color:var(--ink);font-weight:600;}
+  .drill svg{width:13px;height:13px;color:var(--primary);}
+
+  .divider{height:1px;background:var(--hair);}
+  .block{padding:18px 22px;}
+  [hidden]{display:none !important;}
+</style>
+</head>
+<body>
+  <div class="page">
+    <!-- MODE TOGGLE -->
+    <div class="modebar">
+      <span class="lbl">View</span>
+      <div class="seg" role="tablist" aria-label="Portfolio scope mode">
+        <button role="tab" id="tab1" aria-selected="true" onclick="setMode(1)">Mode 1 · My games (few)</button>
+        <button role="tab" id="tab2" aria-selected="false" onclick="setMode(2)">Mode 2 · Studios / All (FP&amp;A)</button>
+      </div>
+    </div>
+
+    <!-- CARD -->
+    <div class="card">
+      <!-- header -->
+      <div class="phead card-pad">
+        <div>
+          <h1>Portfolio</h1>
+          <div class="sub">Last 7 days · compared to previous period</div>
+        </div>
+        <div id="scopeHost"></div>
+      </div>
+
+      <!-- KPI strip -->
+      <div class="kpis" id="kpis"></div>
+
+      <!-- bar chart -->
+      <div class="block">
+        <div class="sec-hd">
+          <span class="t" id="barTitle">Gross Booking by game</span>
+          <span class="axis" id="barAxis"></span>
+        </div>
+        <div class="bars" id="bars"></div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- leaderboard -->
+      <div class="block">
+        <div class="sec-hd">
+          <span class="t">Leaderboard</span>
+          <span class="axis">Click a row to drill into its Key metrics</span>
+        </div>
+        <div class="tbl-wrap">
+          <table class="lb">
+            <thead>
+              <tr>
+                <th class="rk">#</th>
+                <th>Game</th>
+                <th class="st-h">Studio</th>
+                <th class="r">Gross Booking</th>
+                <th class="r">Δ vs prev</th>
+                <th class="r">% of portfolio</th>
+                <th class="r">Trend</th>
+              </tr>
+            </thead>
+            <tbody id="lbBody"></tbody>
+          </table>
+        </div>
+        <div class="lb-foot" id="lbFoot"></div>
+        <div class="drill" id="drill"></div>
+      </div>
+    </div>
+  </div>
+
+<script>
+"use strict";
+
+/* ---------- icons ---------- */
+const IC = {
+  up:'<svg viewBox="0 0 12 12" fill="none"><path d="M6 2.5 10 8H2z" fill="currentColor"/></svg>',
+  dn:'<svg viewBox="0 0 12 12" fill="none"><path d="M6 9.5 2 4h8z" fill="currentColor"/></svg>',
+  chev:'<svg class="ic" viewBox="0 0 16 16" fill="none"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  arrow:'<svg viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+};
+
+/* ---------- data ----------
+   gb = gross booking in billions VND ; pu = paying users in thousands ; d = Δ% vs prev */
+const MODE1_GAMES = [
+  {name:'Gunny Origin',      studio:'Game Studio 1', gb:5.2, pu:52, d:18},
+  {name:'Au Di Nhe',         studio:'VNGGames',      gb:1.4, pu:15, d:7},
+  {name:'Play Together VNG', studio:'Game Studio 1', gb:0.2, pu:5,  d:12},
+];
+
+const MODE2_GAMES = [
+  {name:'Nghich Thuy Han',    studio:'Dreamers',       gb:12.1, pu:128, d:12},
+  {name:'Lineage 2 Mobile',   studio:'Game Studio 1',  gb:9.4,  pu:96,  d:6},
+  {name:'JX1 Castle Siege',   studio:'Game Studio 2',  gb:7.8,  pu:82,  d:-2},
+  {name:'Gunny Origin',       studio:'Game Studio 1',  gb:5.2,  pu:55,  d:18},
+  {name:'Kiem The Origin',    studio:'Game Studio 2',  gb:4.1,  pu:43,  d:4},
+  {name:'Dau La Mini',        studio:'Fast',           gb:3.2,  pu:34,  d:9},
+  {name:'Vo Lam Truyen Ky',   studio:'Game Studio 1',  gb:2.6,  pu:28,  d:-3},
+  {name:'Au Di Nhe',          studio:'VNGGames',       gb:1.4,  pu:15,  d:7},
+  {name:'Roblox VN',          studio:'Roblox Studio',  gb:1.1,  pu:12,  d:5},
+  {name:'Dau Truong Chan Ly', studio:'Game Studio 1',  gb:0.9,  pu:10,  d:9},
+  {name:'Tay Du VNG',         studio:'Game Studio 1',  gb:0.5,  pu:6,   d:-3},
+  {name:'Play Together VNG',  studio:'Game Studio 1',  gb:0.2,  pu:5,   d:12},
+];
+
+// studio order preserved for rollup bars
+const STUDIO_ORDER = ['Game Studio 1','Dreamers','Game Studio 2','Fast','VNGGames','Roblox Studio'];
+
+/* ---------- state ---------- */
+let mode = 1;
+let scope = {type:'company'}; // mode-2 scope: company | {studio} | {game index}
+
+/* ---------- helpers ---------- */
+function fmtGB(b){ // billions -> ₫x.xB
+  return '₫' + (b>=10 ? b.toFixed(1) : b.toFixed(1)) + 'B';
+}
+function fmtGBtotal(b){ return '₫' + b.toFixed(1) + 'B'; }
+function fmtPU(kilos){ // thousands -> "514K"
+  if(kilos>=1000) return (kilos/1000).toFixed(2).replace(/\.?0+$/,'')+'M';
+  return Math.round(kilos)+'K';
+}
+function fmtARPPU(gbBillions,puThousands){
+  const v = gbBillions*1e9/(puThousands*1e3); // dong per paying user
+  return '₫' + (v/1000).toFixed(1) + 'K';
+}
+function weightedDelta(list){
+  const tot = list.reduce((s,g)=>s+g.gb,0) || 1;
+  return list.reduce((s,g)=>s+g.gb*g.d,0)/tot;
+}
+function deltaHTML(d){
+  const up = d>=0;
+  return '<span class="delta '+(up?'up':'dn')+'">'+(up?IC.up:IC.dn)+
+         Math.abs(d).toFixed(0)+'%</span>';
+}
+function sparkline(d){
+  // deterministic 7-pt spark, trending up/down by sign of d
+  const up = d>=0;
+  const base = up ? [10,9,8.4,7.2,6,5.1,3.4] : [4,4.6,4.2,5.4,6,6.8,8.2];
+  const pts = base.map((y,i)=>(i*(52/6)).toFixed(1)+','+y.toFixed(1)).join(' ');
+  const col = up ? '#52c41a' : '#ff4d4f';
+  return '<svg class="spark" width="54" height="14" viewBox="0 0 52 12" fill="none">'+
+         '<polyline points="'+pts+'" stroke="'+col+'" stroke-width="1.4" '+
+         'stroke-linecap="round" stroke-linejoin="round"/></svg>';
+}
+
+/* ---------- scope resolution (mode 2) ---------- */
+function currentList(){
+  if(mode===1) return MODE1_GAMES;
+  if(scope.type==='studio') return MODE2_GAMES.filter(g=>g.studio===scope.studio);
+  if(scope.type==='game')   return [MODE2_GAMES[scope.idx]];
+  return MODE2_GAMES;
+}
+function studioCounts(){
+  const m={};
+  STUDIO_ORDER.forEach(s=>m[s]=0);
+  MODE2_GAMES.forEach(g=>{m[g.studio]=(m[g.studio]||0)+1;});
+  return m;
+}
+function scopeLabel(){
+  if(scope.type==='studio') return {label:'All '+scope.studio, n:studioCounts()[scope.studio]};
+  if(scope.type==='game')   return {label:MODE2_GAMES[scope.idx].name, n:1};
+  return {label:'All VNGGames', n:MODE2_GAMES.length};
+}
+
+/* ---------- render: scope control ---------- */
+function renderScope(){
+  const host = document.getElementById('scopeHost');
+  if(mode===1){
+    host.innerHTML =
+      '<span class="chip"><span class="dot"></span>My games <span class="n">· 3</span></span>';
+    return;
+  }
+  const cnt = studioCounts();
+  const cur = scopeLabel();
+  let opts = '<div class="grp">Company</div>'+
+    scopeOpt('All VNGGames', MODE2_GAMES.length, scope.type==='company', 'company');
+  opts += '<div class="sep"></div><div class="grp">By studio</div>';
+  STUDIO_ORDER.forEach(s=>{
+    const sel = scope.type==='studio' && scope.studio===s;
+    opts += scopeOpt('All '+s, cnt[s], sel, 'studio', s);
+  });
+  opts += '<div class="sep"></div><div class="grp">Drill to one game</div>';
+  MODE2_GAMES.forEach((g,i)=>{
+    const sel = scope.type==='game' && scope.idx===i;
+    opts += scopeOpt(g.name, null, sel, 'game', i);
+  });
+
+  host.innerHTML =
+    '<div class="scope" id="scope" data-open="false">'+
+      '<button class="scope-btn" id="scopeBtn" aria-haspopup="listbox" aria-expanded="false">'+
+        '<span class="dot"></span><span>'+cur.label+'</span>'+
+        '<span class="n">· '+cur.n+'</span>'+IC.chev+
+      '</button>'+
+      '<div class="menu" role="listbox">'+opts+'</div>'+
+    '</div>';
+
+  const scopeEl = document.getElementById('scope');
+  const btn = document.getElementById('scopeBtn');
+  btn.addEventListener('click', e=>{
+    e.stopPropagation();
+    const open = scopeEl.getAttribute('data-open')==='true';
+    scopeEl.setAttribute('data-open', String(!open));
+    btn.setAttribute('aria-expanded', String(!open));
+  });
+  scopeEl.querySelectorAll('.opt').forEach(el=>{
+    el.addEventListener('click', e=>{
+      e.stopPropagation();
+      const t = el.dataset.type;
+      if(t==='company') scope={type:'company'};
+      else if(t==='studio') scope={type:'studio', studio:el.dataset.studio};
+      else scope={type:'game', idx:parseInt(el.dataset.idx,10)};
+      renderAll();
+    });
+  });
+}
+function scopeOpt(label, count, sel, type, val){
+  const cattr = type==='studio' ? ' data-studio="'+val+'"' : (type==='game'?' data-idx="'+val+'"':'');
+  const c = count!=null ? '<span class="c">'+count+'</span>' : '<span class="c" style="opacity:.5">game</span>';
+  return '<div class="opt" role="option" data-type="'+type+'"'+cattr+
+         ' aria-selected="'+(sel?'true':'false')+'"><span>'+label+'</span>'+c+'</div>';
+}
+
+/* ---------- render: KPIs ---------- */
+function renderKPIs(){
+  const list = currentList();
+  const totGB = list.reduce((s,g)=>s+g.gb,0);
+  const totPU = list.reduce((s,g)=>s+g.pu,0);
+  const wd = weightedDelta(list);
+  const puDelta = wd*0.7; // paying-user momentum runs a touch behind revenue
+  const studios = new Set(list.map(g=>g.studio)).size;
+  const big = mode===2 ? ' big' : '';
+
+  const el = document.getElementById('kpis');
+  el.innerHTML =
+    kpiCell('Total Gross Booking', fmtGBtotal(totGB), deltaHTML(wd)+' vs prev', big) +
+    kpiCell('Total PU', fmtPU(totPU), deltaHTML(puDelta)+' vs prev', big) +
+    kpiCell('Blended ARPPU', fmtARPPU(totGB,totPU), deltaHTML(2)+' vs prev', big) +
+    kpiCell('Games', String(list.length),
+            '<span style="color:var(--muted2)">'+studios+' studio'+(studios>1?'s':'')+' in scope</span>', big);
+}
+function kpiCell(k,v,cmp,big){
+  return '<div class="kpi'+big+'"><div class="k">'+k+'</div>'+
+         '<div class="v num">'+v+'</div><div class="cmp">'+cmp+'</div></div>';
+}
+
+/* ---------- render: bars ---------- */
+function renderBars(){
+  const list = currentList();
+  let rows, title, axis;
+
+  const byStudio = (mode===2 && scope.type==='company');
+  if(byStudio){
+    const cnt = studioCounts();
+    rows = STUDIO_ORDER.map(s=>({
+      name:s, val:MODE2_GAMES.filter(g=>g.studio===s).reduce((a,g)=>a+g.gb,0), sub:cnt[s]
+    })).sort((a,b)=>b.val-a.val);
+    title = 'Gross Booking by studio';
+    axis = rows.length+' studios · ₫B';
+  } else {
+    rows = list.slice().sort((a,b)=>b.gb-a.gb).map(g=>({name:g.name, val:g.gb}));
+    title = 'Gross Booking by game';
+    if(mode===2 && scope.type==='studio') title += ' — '+scope.studio;
+    axis = rows.length+' game'+(rows.length>1?'s':'')+' · ₫B';
+  }
+  document.getElementById('barTitle').textContent = title;
+  document.getElementById('barAxis').textContent = axis;
+
+  const max = Math.max.apply(null, rows.map(r=>r.val)) || 1;
+  document.getElementById('bars').innerHTML = rows.map(r=>{
+    const w = Math.max(2, (r.val/max)*100);
+    return '<div class="bar"><span class="name" title="'+r.name+'">'+r.name+'</span>'+
+           '<span class="track"><span class="fill" style="width:'+w.toFixed(1)+'%"></span></span>'+
+           '<span class="val num">'+fmtGB(r.val)+'</span></div>';
+  }).join('');
+}
+
+/* ---------- render: leaderboard ---------- */
+let expanded = false;
+function renderTable(){
+  const full = currentList().slice().sort((a,b)=>b.gb-a.gb);
+  const tot = full.reduce((s,g)=>s+g.gb,0) || 1;
+  const CAP = 8;
+  const capped = (mode===2 && !expanded && full.length>CAP);
+  const rows = capped ? full.slice(0,CAP) : full;
+
+  document.querySelectorAll('.st-h').forEach(th=>{}); // studio col always present
+  document.getElementById('lbBody').innerHTML = rows.map((g,i)=>{
+    const pct = g.gb/tot*100;
+    return '<tr onclick="drillInto(\''+g.name.replace(/'/g,"\\'")+'\')">'+
+      '<td class="rk num">'+(i+1)+'</td>'+
+      '<td class="gm">'+g.name+'</td>'+
+      '<td class="st">'+g.studio+'</td>'+
+      '<td class="r gb num">'+fmtGB(g.gb)+'</td>'+
+      '<td class="r num">'+deltaHTML(g.d)+'</td>'+
+      '<td class="r pct-cell"><span class="pctbar"><span class="pt"><span class="pf" style="width:'+
+         Math.min(100,pct).toFixed(0)+'%"></span></span><span class="pl num">'+pct.toFixed(1)+'%</span></span></td>'+
+      '<td class="r">'+sparkline(g.d)+'</td>'+
+    '</tr>';
+  }).join('');
+
+  // footer: view-all + scale note
+  const foot = document.getElementById('lbFoot');
+  let html='';
+  if(mode===2 && full.length>CAP){
+    if(capped){
+      html += '<button class="viewall" onclick="expandAll(event)">View all '+full.length+' games '+IC.arrow+'</button>';
+    } else {
+      html += '<button class="viewall" onclick="collapseAll(event)">Show top '+CAP+' only</button>';
+    }
+    html += '<span class="note">Showing top '+(capped?CAP:full.length)+' of '+full.length+
+            ' by Gross Booking. At full FP&amp;A scale (~87 games across many studios) the block stays a top-N leaderboard plus studio roll-up and “View all” — never 87 rows dumped in.</span>';
+  } else if(mode===2){
+    html += '<span class="note">'+full.length+' game'+(full.length>1?'s':'')+' in scope. '+
+            'Top-N + “View all” engages automatically once a scope exceeds 8 games (e.g. a full ~87-game FP&amp;A view).</span>';
+  } else {
+    html += '<span class="note">Your '+full.length+' games — a personal scoreboard, no grouping needed.</span>';
+  }
+  foot.innerHTML = html;
+}
+
+/* ---------- interactions ---------- */
+function drillInto(name){
+  document.getElementById('drill').innerHTML =
+    IC.arrow+'<span>Drilling into <b>'+name+'</b> · Key metrics</span>';
+}
+function expandAll(e){ e.stopPropagation(); expanded=true; renderTable(); }
+function collapseAll(e){ e.stopPropagation(); expanded=false; renderTable(); }
+
+function setMode(m){
+  if(m===mode) return;
+  mode=m; expanded=false;
+  if(m===2) scope={type:'company'};
+  document.getElementById('tab1').setAttribute('aria-selected', String(m===1));
+  document.getElementById('tab2').setAttribute('aria-selected', String(m===2));
+  renderAll();
+}
+
+function renderAll(){
+  renderScope();
+  renderKPIs();
+  renderBars();
+  renderTable();
+  document.getElementById('drill').innerHTML='';
+}
+
+// close dropdown on outside click / Esc
+document.addEventListener('click', ()=>{
+  const s=document.getElementById('scope');
+  if(s){ s.setAttribute('data-open','false'); const b=document.getElementById('scopeBtn'); if(b) b.setAttribute('aria-expanded','false'); }
+});
+document.addEventListener('keydown', e=>{
+  if(e.key==='Escape'){
+    const s=document.getElementById('scope');
+    if(s){ s.setAttribute('data-open','false'); }
+  }
+});
+
+renderAll();
+</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+# OS / editor junk
+.DS_Store
+**/.DS_Store
+*.swp
+Thumbs.db
+
+# Local backups & scratch (kept on disk, not in the repo)
+*.backup-*.html
+*.backup*
+*.bak
+*.bak-*
+_autologin_tmp.html
+
+# Dependencies (none used now, but guard against accidental commits)
+node_modules/

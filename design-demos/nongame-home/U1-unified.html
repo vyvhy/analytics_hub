@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>U1 — One scaffold, adaptive action</title>
+<style>
+  :root{
+    --pri:#F05A22; --pri-hover:#F3743F; --pri-press:#D8410F; --pri-tint:#FDEAE3;
+    --ink:#1f1f1f; --muted:#595959; --muted2:#8a8f98;
+    --border:#d9d9d9; --border2:#f0f0f0; --hair:#ececec;
+    --bg:#f5f5f5; --card:#fff; --pos:#52c41a; --neg:#ff4d4f; --teal:#0891b2;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:'Inter','IBM Plex Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    background:var(--bg); color:var(--ink); overflow-x:hidden;
+    font-feature-settings:"tnum" 1,"cv05" 1; -webkit-font-smoothing:antialiased;
+  }
+  .num{font-variant-numeric:tabular-nums}
+
+  /* ---------- App shell ---------- */
+  .app{display:grid;grid-template-columns:224px 1fr;min-height:100vh}
+
+  /* Sidebar */
+  .side{background:#fff;border-right:1px solid var(--hair);display:flex;flex-direction:column;padding:16px 12px;gap:4px}
+  .brand{display:flex;align-items:center;gap:10px;padding:6px 10px 16px}
+  .brand-mark{width:30px;height:30px;border-radius:8px;background:var(--pri);display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0}
+  .brand-tx b{display:block;font-size:14px;font-weight:800;letter-spacing:-.01em}
+  .brand-tx small{display:block;font-size:10.5px;color:var(--muted2);font-weight:600}
+  .nav-lbl{font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted2);padding:12px 12px 6px}
+  .navi{display:flex;align-items:center;gap:11px;width:100%;border:0;background:none;padding:9px 12px;border-radius:9px;font-family:inherit;font-size:13.5px;font-weight:600;color:var(--muted);cursor:pointer;text-align:left}
+  .navi:hover{background:#f7f7f7;color:var(--ink)}
+  .navi.active{background:var(--pri-tint);color:var(--pri);font-weight:700}
+  .navi svg{width:18px;height:18px;flex-shrink:0}
+
+  /* Main */
+  .main{display:flex;flex-direction:column;min-width:0}
+
+  /* Top bar */
+  .topbar{display:flex;align-items:center;gap:16px;padding:12px 24px;background:#fff;border-bottom:1px solid var(--hair);position:sticky;top:0;z-index:20}
+  .htb-greet{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:700;color:var(--ink);white-space:nowrap}
+  .htb-greet svg{width:17px;height:17px;color:var(--pri)}
+  .htb-search{flex:1;max-width:560px;display:flex;align-items:center;gap:9px;background:#f7f7f7;border:1px solid var(--border2);border-radius:10px;padding:8px 13px}
+  .htb-search svg{width:16px;height:16px;color:var(--muted2);flex-shrink:0}
+  .htb-search input{flex:1;border:0;background:none;outline:none;font-family:inherit;font-size:13px;color:var(--ink)}
+  .htb-actions{display:flex;align-items:center;gap:9px;margin-left:auto}
+  .nbtn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);background:#fff;border-radius:9px;padding:8px 14px;font-family:inherit;font-size:13px;font-weight:700;color:var(--ink);cursor:pointer}
+  .nbtn:hover{border-color:#c8c8c8;background:#fafafa}
+  .nbtn svg{width:15px;height:15px}
+  .nbtn.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+  .nbtn.pri:hover{background:var(--pri-hover);border-color:var(--pri-hover)}
+  .ntf-btn{position:relative;width:38px;height:38px;border:1px solid var(--border);background:#fff;border-radius:9px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted)}
+  .ntf-btn:hover{border-color:#c8c8c8}
+  .ntf-btn svg{width:19px;height:19px}
+  .ntf-badge{position:absolute;top:7px;right:8px;width:7px;height:7px;border-radius:50%;background:var(--pri);border:1.5px solid #fff}
+  .acct-av{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:15px;cursor:pointer;flex-shrink:0}
+
+  /* Content scroll region */
+  .content{flex:1;overflow-y:auto;padding:26px 30px 60px}
+  .wrap{max-width:1060px;margin:0 auto}
+
+  /* Segmented toggle */
+  .seg-row{display:flex;align-items:center;gap:14px;margin-bottom:22px}
+  .seg-lbl{font-size:12.5px;color:var(--muted2);font-weight:600}
+  .seg{display:inline-flex;background:#fff;border:1px solid var(--border);border-radius:10px;padding:3px;gap:2px}
+  .seg button{border:0;background:none;font-family:inherit;font-size:13px;font-weight:700;color:var(--muted);padding:7px 18px;border-radius:8px;cursor:pointer;transition:.14s}
+  .seg button.on{background:var(--ink);color:#fff}
+  .seg-note{font-size:12px;color:var(--muted2);margin-left:2px}
+
+  /* ---------- Empty-home scaffold (reused from live app) ---------- */
+  .empty-home{display:flex;flex-direction:column;gap:16px}
+  .eh-hero{background:linear-gradient(120deg,#fff4ee,#fff9f6 55%,#fff);border:1px solid #ffe0cf;border-radius:16px;padding:30px 32px;position:relative;overflow:hidden}
+  .eh-hero::after{content:'';position:absolute;right:-50px;top:-50px;width:230px;height:230px;border-radius:50%;background:radial-gradient(circle,#ffd9c7,transparent 70%);opacity:.55;pointer-events:none}
+  .eh-wave{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--pri);background:#fff2ec;border:1px solid #ffd9c7;padding:4px 11px;border-radius:20px;position:relative}
+  .eh-hero h1{font-size:25px;font-weight:800;color:var(--ink);margin:14px 0 8px;position:relative;letter-spacing:-.01em}
+  .eh-hero p{font-size:14px;line-height:1.6;color:var(--muted);max-width:640px;margin:0;position:relative}
+  .eh-cta{display:flex;gap:10px;margin-top:18px;position:relative;flex-wrap:wrap}
+  .eh-btn{border:1px solid var(--border);background:#fff;border-radius:10px;padding:10px 18px;font-weight:700;font-size:13.5px;cursor:pointer;font-family:inherit;color:var(--ink);display:inline-flex;align-items:center;gap:7px}
+  .eh-btn svg{width:15px;height:15px}
+  .eh-btn:hover{border-color:#f6c4ad}
+  .eh-btn.pri{background:var(--pri);color:#fff;border-color:var(--pri)}.eh-btn.pri:hover{background:var(--pri-press)}
+  .eh-cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .eh-card{background:#fff;border:1px solid var(--border);border-radius:14px;padding:20px 22px;box-shadow:0 1px 2px rgba(16,24,40,.05)}
+  .eh-card h3{font-size:15px;font-weight:700;color:var(--ink);margin:0 0 2px}
+  .eh-sub{font-size:12.5px;color:var(--muted2);margin:0 0 14px}
+  .eh-steps{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:14px}
+  .eh-steps li{display:flex;gap:13px;align-items:flex-start}
+  .eh-num{width:26px;height:26px;border-radius:50%;background:#f2f2f2;color:var(--muted2);font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .eh-steps li.on .eh-num{background:var(--pri);color:#fff}
+  .eh-steps li b{display:block;font-size:13.5px;font-weight:700;color:var(--ink)}
+  .eh-steps li small{display:block;font-size:12.5px;color:var(--muted2);margin-top:2px;line-height:1.5}
+  .eh-glist{display:flex;flex-direction:column;gap:9px}
+  .eh-grow{display:flex;align-items:center;gap:12px;padding:9px 11px;border:1px solid var(--border2);border-radius:11px;transition:.14s}
+  .eh-grow:hover{border-color:#f6c4ad;background:#fffaf7}
+  .eh-gthumb{width:38px;height:38px;border-radius:9px;overflow:hidden;background:#f2f2f2;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;color:#fff}
+  .eh-gthumb svg{width:20px;height:20px;color:var(--muted2)}
+  .eh-gtx{flex:1;min-width:0}
+  .eh-gtx b{display:block;font-size:13.5px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .eh-gtx small{display:block;font-size:11.5px;color:var(--muted2)}
+  .eh-req{border:1px solid var(--pri);background:#fff;color:var(--pri);border-radius:8px;padding:6px 15px;font-weight:700;font-size:12.5px;cursor:pointer;font-family:inherit;flex-shrink:0;min-width:82px}
+  .eh-req:hover{background:var(--pri);color:#fff}
+  .eh-req.pending{border-color:var(--border);color:var(--muted2);background:#fafafa;cursor:default}
+  .eh-req.pinned{border-color:var(--pos);color:var(--pos);background:#f6ffed;cursor:default}
+  .eh-req.pending:hover,.eh-req.pinned:hover{background:inherit}
+  .eh-req.pending:hover{background:#fafafa;color:var(--muted2)}
+  .eh-req.pinned:hover{background:#f6ffed;color:var(--pos)}
+
+  /* Toast */
+  .toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:11px 20px;border-radius:10px;font-size:13px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.18);opacity:0;pointer-events:none;transition:.24s;z-index:60}
+  .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  @media(max-width:900px){.eh-cols{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Sidebar -->
+  <aside class="side">
+    <div class="brand">
+      <div class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 14l3-3 3 3 4-5"/></svg></div>
+      <div class="brand-tx"><b>Analytics Zone</b><small>VNGGames</small></div>
+    </div>
+    <div class="nav-lbl">Workspace</div>
+    <button class="navi active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg> Analytics Home</button>
+    <button class="navi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg> GDS Workspace</button>
+    <button class="navi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a1 1 0 0 1 1-1h5v16H5a1 1 0 0 1-1-1z"/><path d="M20 5a1 1 0 0 0-1-1h-5v16h5a1 1 0 0 0 1-1z"/></svg> My Library</button>
+    <div class="nav-lbl">Explore</div>
+    <button class="navi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg> Data Catalog</button>
+    <button class="navi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16M4 12h16M4 19h10"/></svg> Data Wiki</button>
+    <button class="navi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v14H7l-3 3z"/></svg> Blog</button>
+  </aside>
+
+  <!-- Main -->
+  <div class="main">
+    <div class="topbar">
+      <div class="htb-greet"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M10 1.2l1.9 4.9 4.9 1.9-4.9 1.9L10 14.8 8.1 9.9 3.2 8l4.9-1.9z"/></svg> <span id="greet">Good morning, Linh</span></div>
+      <div class="htb-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg><input autocomplete="off" placeholder="Search dashboards, metrics, datasets — or ask a question…"></div>
+      <div class="htb-actions">
+        <button class="nbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg> Customize</button>
+        <button class="nbtn pri"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.6 4.6L18 8l-4.4 1.4L12 14l-1.6-4.6L6 8l4.4-1.4z"/></svg> Ask AI</button>
+        <button class="ntf-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="ntf-badge"></span></button>
+        <span class="acct-av" id="avatar" style="background:var(--teal)">L</span>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="wrap">
+        <div class="seg-row">
+          <span class="seg-lbl">Preview role</span>
+          <div class="seg" id="seg">
+            <button data-role="guest">Guest</button>
+            <button data-role="nongame" class="on">Non-game</button>
+          </div>
+          <span class="seg-note">Same scaffold — only the action list &amp; copy change.</span>
+        </div>
+
+        <div id="home"><!-- rendered by JS --></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  var ICON_DASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 21V9M3 9h18"/></svg>';
+  var ICON_KEY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="5"/><path d="M11.5 11.5L21 21M17 17l2-2M14 14l2-2"/></svg>';
+  var ICON_PIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.5 6 6 .5-4.5 4 1.5 6L12 15l-5 3.5 1.5-6L4 8.5l6-.5z" transform="scale(0.85) translate(2 2)"/></svg>';
+  var ICON_BROWSE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v16"/></svg>';
+
+  var DATA = {
+    guest: {
+      first:'Tuan', greet:'Good morning, Tuan', avatar:'T', avatarColor:'#F05A22',
+      heroP:'You do not have access to any games yet. Request access to start exploring dashboards and metrics &mdash; or browse the catalog below.',
+      cta:'Request game access', ctaIcon:ICON_KEY,
+      steps:[
+        ['Request access to a game','Pick a game below and send a request to its data owner.'],
+        ['Explore dashboards','Once approved, browse ready-made dashboards for your games.'],
+        ['Pin your favourites','Star the dashboards you use most so they land on your Home.']
+      ],
+      panelTitle:'Games you can request',
+      panelSub:'Send a request to the game data owner. You get access once approved.',
+      action:'Request', actionPending:'Pending…', actionClass:'pending',
+      items:[
+        {t:'Nghich Thuy Han', s:'VNGGames · Nguyen An', init:'N'},
+        {t:'Lineage 2 Mobile', s:'VNGGames · Tran Bao', init:'L'},
+        {t:'JX1 Castle Siege', s:'VNGGames · Le Cuong', init:'J'},
+        {t:'Gunny Origin', s:'VNGGames · Pham Dung', init:'G'},
+        {t:'Kiem The Origin', s:'VNGGames · Vo Em', init:'K'}
+      ],
+      thumbKind:'logo'
+    },
+    nongame: {
+      first:'Linh', greet:'Good morning, Linh', avatar:'L', avatarColor:'#0891b2',
+      heroP:'Your Home is empty. Pin the dashboards you care about and they will appear here as your personal board &mdash; browse the suggestions below to get started.',
+      cta:'Browse dashboards', ctaIcon:ICON_BROWSE,
+      steps:[
+        ['Pin your dashboards','Pin the dashboards you follow &mdash; they land straight on your Home.'],
+        ['Arrange your board','Reorder and group your pinned dashboards to suit how you work.'],
+        ['Share with your team','Share your board or hand a dashboard to a teammate on Apollo.']
+      ],
+      panelTitle:'Dashboards to pin',
+      panelSub:'Suggested for your team. Pin one and it appears on your Home right away.',
+      action:'Pin', actionPending:'Pinned ✓', actionClass:'pinned',
+      items:[
+        {t:'Apollo DAU & Retention', s:'Apollo · updated 2h ago', init:'A'},
+        {t:'Apollo Feature Adoption', s:'Apollo · updated today', init:'A'},
+        {t:'Crash & Performance', s:'Platform · updated 1h ago', init:'C'},
+        {t:'Support Tickets & CSAT', s:'CS · updated 3h ago', init:'S'},
+        {t:'Cloud Cost Overview', s:'Infrastructure · updated 1d ago', init:'C'}
+      ],
+      thumbKind:'dash'
+    }
+  };
+
+  function esc(s){return String(s).replace(/&(?!\w+;)/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+  function thumb(d, it){
+    if(d.thumbKind==='logo'){
+      var c = d===DATA.guest ? '#c8613f' : '#0891b2';
+      return '<span class="eh-gthumb" style="background:'+c+'">'+esc(it.init)+'</span>';
+    }
+    return '<span class="eh-gthumb">'+ICON_DASH+'</span>';
+  }
+
+  function render(roleKey){
+    var d = DATA[roleKey];
+    // chrome
+    document.getElementById('greet').textContent = d.greet;
+    var av = document.getElementById('avatar');
+    av.textContent = d.avatar; av.style.background = d.avatarColor;
+    // seg
+    Array.prototype.forEach.call(document.querySelectorAll('#seg button'), function(b){
+      b.classList.toggle('on', b.getAttribute('data-role')===roleKey);
+    });
+
+    var steps = d.steps.map(function(s,i){
+      return '<li'+(i===0?' class="on"':'')+'><span class="eh-num num">'+(i+1)+'</span><div><b>'+s[0]+'</b><small>'+s[1]+'</small></div></li>';
+    }).join('');
+
+    var items = d.items.map(function(it){
+      return '<div class="eh-grow">'+thumb(d,it)+
+        '<div class="eh-gtx"><b>'+esc(it.t)+'</b><small>'+esc(it.s)+'</small></div>'+
+        '<button class="eh-req" data-action="'+d.action+'">'+d.action+'</button></div>';
+    }).join('');
+
+    var html = '<div class="empty-home">'
+      + '<div class="eh-hero"><span class="eh-wave">Welcome</span>'
+      +   '<h1>Welcome to Analytics Zone, '+esc(d.first)+'</h1>'
+      +   '<p>'+d.heroP+'</p>'
+      +   '<div class="eh-cta"><button class="eh-btn pri">'+d.ctaIcon+d.cta+'</button></div>'
+      + '</div>'
+      + '<div class="eh-cols">'
+      +   '<div class="eh-card"><h3>Getting started</h3><ol class="eh-steps">'+steps+'</ol></div>'
+      +   '<div class="eh-card"><h3>'+d.panelTitle+'</h3><p class="eh-sub">'+d.panelSub+'</p><div class="eh-glist">'+items+'</div></div>'
+      + '</div>'
+      + '</div>';
+
+    var home = document.getElementById('home');
+    home.innerHTML = html;
+
+    // wire item action buttons
+    Array.prototype.forEach.call(home.querySelectorAll('.eh-req'), function(btn){
+      btn.addEventListener('click', function(){
+        if(btn.disabled) return;
+        var name = btn.parentNode.querySelector('.eh-gtx b').textContent;
+        btn.textContent = d.actionPending;
+        btn.classList.add(d.actionClass);
+        btn.disabled = true;
+        toast((roleKey==='guest' ? 'Request sent — pending approval: ' : 'Pinned to your Home: ') + name);
+      });
+    });
+  }
+
+  var toastEl = document.getElementById('toast'), toastT;
+  function toast(msg){
+    toastEl.textContent = msg; toastEl.classList.add('on');
+    clearTimeout(toastT); toastT = setTimeout(function(){ toastEl.classList.remove('on'); }, 2200);
+  }
+
+  document.getElementById('seg').addEventListener('click', function(e){
+    var b = e.target.closest('button'); if(!b) return;
+    render(b.getAttribute('data-role'));
+  });
+
+  render('nongame'); // default per brief
+})();
+</script>
+</body>
+</html>

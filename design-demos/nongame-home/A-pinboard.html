@@ -1,0 +1,470 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Non-game Home — Direction A · Pinboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --primary:#F05A22; --primaryHover:#F3743F; --primaryPressed:#D8410F; --primaryTint:#FDEAE3;
+  --ink:#1f1f1f; --muted:#595959; --muted2:#8a8f98;
+  --border:#d9d9d9; --border2:#f0f0f0; --hair:#ececec;
+  --bg:#f5f5f5; --card:#ffffff; --pos:#52c41a; --neg:#ff4d4f;
+  --teal:#0891b2; --tealTint:#e6f6fa; --tealDark:#0e7490;
+  --r:8px; --r-lg:12px;
+  --sh:0 1px 2px rgba(16,24,40,.05);
+  --sh-h:0 3px 10px rgba(16,24,40,.07);
+}
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{font-family:'Inter',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+.tab-nums{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
+button{font-family:inherit}
+svg{display:block}
+.shell{display:flex;min-height:100vh}
+
+/* ---------------- Sidebar ---------------- */
+.sidebar{width:240px;flex-shrink:0;background:#fff;border-right:1px solid var(--border);display:flex;flex-direction:column;padding:14px 12px;gap:2px;position:sticky;top:0;height:100vh}
+.logo-sec{display:flex;align-items:center;gap:10px;padding:6px 8px 16px}
+.logo-mark{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--primary),#ff8a4c);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:16px}
+.logo-text{font-size:17px;font-weight:600;letter-spacing:-.01em}
+.nav-cap{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted2);font-weight:600;padding:12px 10px 6px}
+.navi{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:8px;cursor:pointer;color:var(--muted);font-weight:500;border:none;background:none;font-size:14px;width:100%;text-align:left}
+.navi:hover{background:#f5f5f5;color:var(--ink)}
+.navi.active{background:var(--primaryTint);color:var(--primary);font-weight:600}
+.navi svg{width:18px;height:18px;flex-shrink:0}
+.side-spacer{flex:1}
+.me{display:flex;align-items:center;gap:10px;padding:9px;border-radius:8px;background:#f5f5f5;border:1px solid var(--border)}
+.me .av{width:30px;height:30px;border-radius:50%;background:var(--teal);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;flex-shrink:0}
+.me b{font-size:13px;display:block;line-height:1.25}
+.me small{color:var(--muted);display:block;font-size:11.5px}
+
+/* ---------------- Main ---------------- */
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{position:sticky;top:0;z-index:8;display:flex;align-items:center;gap:16px;background:#fff;border-bottom:1px solid var(--border);padding:12px 24px}
+.tb-greet{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;white-space:nowrap}
+.tb-greet svg{width:16px;height:16px;color:var(--teal)}
+.tb-search{flex:1;max-width:440px;display:flex;align-items:center;gap:8px;height:36px;padding:0 12px;border:1px solid var(--border);border-radius:8px;background:#fff;color:var(--muted2)}
+.tb-search svg{width:16px;height:16px;flex-shrink:0}
+.tb-search input{border:0;outline:0;background:transparent;font:inherit;font-size:13px;color:var(--ink);width:100%}
+.tb-search input::placeholder{color:var(--muted2)}
+.tb-actions{margin-left:auto;display:flex;align-items:center;gap:10px}
+.btn{height:36px;padding:0 14px;border:1px solid var(--border);border-radius:8px;background:#fff;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+.btn:hover{background:#fafafa;border-color:#c8c8c8}
+.btn svg{width:15px;height:15px}
+.btn.pri{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn.pri:hover{background:var(--primaryHover);border-color:var(--primaryHover)}
+.btn.pri:active{background:var(--primaryPressed)}
+.icon-btn{width:36px;height:36px;padding:0;border:1px solid var(--border);border-radius:8px;background:#fff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;color:var(--muted);position:relative}
+.icon-btn:hover{background:#fafafa;color:var(--ink)}
+.icon-btn svg{width:19px;height:19px}
+.ntf-dot{position:absolute;top:7px;right:8px;width:7px;height:7px;border-radius:50%;background:var(--primary);border:1.5px solid #fff}
+.tb-av{width:34px;height:34px;border-radius:50%;background:var(--teal);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+
+/* content layout */
+.content{padding:22px 24px 40px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;max-width:1400px}
+
+/* state toggle */
+.state-bar{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.seg{display:inline-flex;background:#eeeeef;border:1px solid var(--border2);border-radius:9px;padding:3px}
+.seg button{border:0;background:transparent;font:inherit;font-size:12.5px;font-weight:600;color:var(--muted);padding:6px 14px;border-radius:7px;cursor:pointer}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:var(--sh)}
+.state-hint{font-size:12px;color:var(--muted2)}
+
+/* section head */
+.sec-head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.sec-head h1{font-size:19px;font-weight:700;margin:0;letter-spacing:-.01em}
+.sec-head .pill{font-size:11px;font-weight:600;color:var(--tealDark);background:var(--tealTint);border:1px solid #cdeef5;border-radius:20px;padding:3px 9px}
+.sec-head .spring{flex:1}
+.sec-sub{font-size:12.5px;color:var(--muted);margin:-8px 0 16px}
+
+/* ---------------- Pinned grid ---------------- */
+.pin-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.pcard{background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);padding:15px 15px 13px;box-shadow:var(--sh);position:relative;display:flex;flex-direction:column;gap:10px;transition:box-shadow .15s,border-color .15s,opacity .2s,transform .2s}
+.pcard:hover{border-color:#c8c8c8;box-shadow:var(--sh-h)}
+.pcard.removing{opacity:0;transform:scale(.96);pointer-events:none}
+.pc-top{display:flex;align-items:flex-start;gap:8px}
+.pc-title{font-size:14px;font-weight:600;line-height:1.3;padding-right:2px}
+.pc-src{font-size:12px;color:var(--muted);margin-top:3px;display:flex;align-items:center;gap:6px}
+.pc-src .dot{width:3px;height:3px;border-radius:50%;background:var(--muted2)}
+.star{margin-left:auto;flex-shrink:0;width:28px;height:28px;border-radius:7px;border:1px solid transparent;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--primary);padding:0}
+.star:hover{background:var(--primaryTint)}
+.star svg{width:17px;height:17px}
+.pc-viz{height:46px;border-radius:8px;background:#fafafa;border:1px solid var(--border2);padding:6px 8px;display:flex;align-items:flex-end}
+.pc-viz.thumb{align-items:center;justify-content:center;color:var(--muted2);font-size:11px;font-weight:600;letter-spacing:.02em}
+.pc-viz svg{width:100%;height:100%}
+.bars{display:flex;align-items:flex-end;gap:4px;width:100%;height:100%}
+.bars i{flex:1;background:#cfe0e6;border-radius:2px 2px 0 0}
+.bars i.hi{background:var(--teal)}
+.pc-foot{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.pc-foot .upd{display:flex;align-items:center;gap:5px}
+.pc-foot .upd svg{width:12px;height:12px;color:var(--muted2)}
+.pc-foot .delta{margin-left:auto;font-weight:600;font-variant-numeric:tabular-nums}
+.pc-foot .delta.up{color:var(--pos)}
+.pc-foot .delta.down{color:var(--neg)}
+.pc-foot .open{margin-left:auto;color:var(--muted2);display:flex}
+.pc-foot .delta+.open{margin-left:8px}
+.pc-foot .open svg{width:14px;height:14px}
+
+/* add tile */
+.add-tile{border:1.5px dashed #cfcfcf;border-radius:var(--r-lg);background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--muted);cursor:pointer;min-height:150px;font-family:inherit;font-size:13px;font-weight:600;transition:.15s}
+.add-tile:hover{border-color:var(--primary);color:var(--primary);background:var(--primaryTint)}
+.add-tile .plus{width:34px;height:34px;border-radius:9px;border:1px solid currentColor;display:flex;align-items:center;justify-content:center}
+.add-tile .plus svg{width:18px;height:18px}
+.add-tile small{font-weight:500;color:var(--muted2)}
+
+/* ---------------- Empty state ---------------- */
+.empty-wrap{display:none}
+.empty-panel{background:var(--card);border:1.5px dashed #d2d2d2;border-radius:var(--r-lg);padding:38px 24px 34px;text-align:center;display:flex;flex-direction:column;align-items:center}
+.empty-icon{width:56px;height:56px;border-radius:12px;background:var(--tealTint);border:1px solid #cdeef5;display:flex;align-items:center;justify-content:center;color:var(--teal);margin-bottom:16px}
+.empty-icon svg{width:26px;height:26px}
+.empty-panel h2{font-size:17px;font-weight:700;margin:0 0 6px}
+.empty-panel p{font-size:13px;color:var(--muted);margin:0 0 18px;max-width:380px}
+.empty-cta{display:flex;gap:10px;align-items:center}
+.sug-head{display:flex;align-items:center;gap:10px;margin:26px 0 12px}
+.sug-head h3{font-size:13px;font-weight:700;margin:0}
+.sug-head .pill{font-size:11px;font-weight:600;color:var(--tealDark);background:var(--tealTint);border:1px solid #cdeef5;border-radius:20px;padding:2px 8px}
+.sug-head .spring{flex:1}
+.sug-head .go{border:0;background:none;font:inherit;font-size:12.5px;font-weight:600;color:var(--muted2);cursor:pointer;display:none;align-items:center;gap:5px}
+.sug-head .go.show{display:inline-flex}
+.sug-head .go:hover{color:var(--primary)}
+.sug-list{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--sh)}
+.sug-row{display:flex;align-items:center;gap:12px;padding:12px 14px}
+.sug-row+.sug-row{border-top:1px solid var(--hair)}
+.sug-row.pinned{background:var(--tealTint)}
+.sug-ic{width:34px;height:34px;border-radius:8px;background:#fafafa;border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;color:var(--muted);flex-shrink:0}
+.sug-ic svg{width:17px;height:17px}
+.sug-row.pinned .sug-ic{background:#fff;border-color:#cdeef5;color:var(--teal)}
+.sug-meta b{font-size:13px;font-weight:600;display:block;line-height:1.3}
+.sug-meta small{font-size:12px;color:var(--muted)}
+.pin-btn{margin-left:auto;height:32px;padding:0 13px;border:1px solid var(--border);border-radius:8px;background:#fff;font-size:12.5px;font-weight:600;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px;flex-shrink:0}
+.pin-btn svg{width:14px;height:14px}
+.pin-btn:hover{border-color:var(--teal);color:var(--tealDark)}
+.pin-btn.done{background:var(--teal);border-color:var(--teal);color:#fff;cursor:default}
+
+/* ---------------- Right rail ---------------- */
+.rail{display:flex;flex-direction:column;gap:16px}
+.rcard{background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--sh);overflow:hidden}
+.rcard-h{display:flex;align-items:center;gap:8px;padding:13px 14px 11px;border-bottom:1px solid var(--hair)}
+.rcard-h .ric{width:22px;height:22px;border-radius:6px;display:flex;align-items:center;justify-content:center}
+.rcard-h .ric svg{width:14px;height:14px}
+.rcard-h h3{font-size:13px;font-weight:700;margin:0}
+.rcard-h .meta{margin-left:auto;font-size:11px;color:var(--muted2)}
+.trend-row{display:flex;align-items:center;gap:10px;padding:10px 14px}
+.trend-row+.trend-row{border-top:1px solid var(--hair)}
+.trend-row .rank{font-size:12px;font-weight:700;color:var(--muted2);width:14px;text-align:center;flex-variant:tabular-nums;font-variant-numeric:tabular-nums}
+.trend-row .tn{font-size:13px;font-weight:500;line-height:1.25}
+.trend-row .tv{margin-left:auto;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.trend-row:hover{background:#fafafa;cursor:pointer}
+.qa-row{display:flex;align-items:center;gap:10px;padding:11px 14px;font-size:13px;font-weight:500;cursor:pointer;color:var(--ink)}
+.qa-row+.qa-row{border-top:1px solid var(--hair)}
+.qa-row:hover{background:#fafafa}
+.qa-row .qic{width:28px;height:28px;border-radius:7px;background:#f5f5f5;border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;color:var(--muted);flex-shrink:0}
+.qa-row .qic svg{width:15px;height:15px}
+.qa-row .chev{margin-left:auto;color:var(--muted2)}
+.qa-row .chev svg{width:14px;height:14px}
+
+/* ---------------- Explore by data type ---------------- */
+.explore{margin-top:26px;max-width:1400px}
+.explore-h{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.explore-h h3{font-size:14px;font-weight:700;margin:0}
+.explore-h small{font-size:12px;color:var(--muted2)}
+.dt-row{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.dt-tile{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:13px 14px;display:flex;align-items:center;gap:11px;cursor:pointer;box-shadow:var(--sh);transition:.15s}
+.dt-tile:hover{border-color:#c8c8c8;box-shadow:var(--sh-h)}
+.dt-ic{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.dt-ic svg{width:16px;height:16px}
+.dt-tile b{font-size:13px;font-weight:600;display:block;line-height:1.2}
+.dt-tile small{font-size:11.5px;color:var(--muted2)}
+
+@media(max-width:1180px){
+  .layout{grid-template-columns:1fr}
+  .rail{flex-direction:row;flex-wrap:wrap}
+  .rcard{flex:1;min-width:260px}
+}
+</style>
+
+<div class="shell">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="logo-sec"><div class="logo-mark">A</div><div class="logo-text">Analytics&nbsp;Zone</div></div>
+    <button class="navi active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-6h6v6"/></svg>
+      Analytics Home
+    </button>
+    <button class="navi">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      GDS Workspace
+    </button>
+    <button class="navi">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H10l2 2h6.5A1.5 1.5 0 0 1 20 7.5V18a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18z"/></svg>
+      My Library
+    </button>
+    <div class="nav-cap">Explore</div>
+    <button class="navi">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 16v-5"/><path d="M13 16V8"/><path d="M18 16v-3"/></svg>
+      Dashboards
+    </button>
+    <button class="navi">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg>
+      Datasets
+    </button>
+    <button class="navi">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H15l5 5v9.5A1.5 1.5 0 0 1 18.5 20h-13A1.5 1.5 0 0 1 4 18.5z"/><path d="M14 4v5h5"/></svg>
+      Data Wiki
+    </button>
+    <div class="side-spacer"></div>
+    <div class="me"><span class="av">L</span><div><b>Linh Dao</b><small>Product Analyst · Apollo</small></div></div>
+  </aside>
+
+  <!-- Main -->
+  <div class="main">
+    <!-- Top bar -->
+    <div class="topbar">
+      <div class="tb-greet">
+        <svg viewBox="0 0 20 20" fill="currentColor"><path d="M10 1.2l1.9 4.9 4.9 1.9-4.9 1.9L10 14.8 8.1 9.9 3.2 8l4.9-1.9z"/></svg>
+        Good morning, Linh
+      </div>
+      <div class="tb-search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+        <input placeholder="Search dashboards, metrics, datasets — or ask a question…">
+      </div>
+      <div class="tb-actions">
+        <button class="btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></svg>
+          Customize
+        </button>
+        <button class="btn pri">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5 13.7 8 19 9.7 13.7 11.4 12 17l-1.7-5.6L5 9.7 10.3 8z"/><path d="M18 14l.8 2.4L21 17l-2.2.6L18 20l-.8-2.4L15 17l2.2-.6z"/></svg>
+          Ask AI
+        </button>
+        <button class="icon-btn" title="Notifications"><span class="ntf-dot"></span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+        </button>
+        <div class="tb-av">L</div>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="layout">
+        <!-- LEFT / HERO COLUMN -->
+        <div>
+          <!-- state toggle -->
+          <div class="state-bar">
+            <div class="seg">
+              <button id="segEmpty" onclick="setState('empty')">Empty state</button>
+              <button id="segPins" class="on" onclick="setState('pins')">Has pins</button>
+            </div>
+            <span class="state-hint">Preview toggle — shows Linh's Home before &amp; after pinning.</span>
+          </div>
+
+          <!-- ===== HAS PINS ===== -->
+          <div id="pinsWrap">
+            <div class="sec-head">
+              <h1>Your Home</h1>
+              <span class="pill">6 pinned</span>
+              <span class="spring"></span>
+            </div>
+            <div class="sec-sub">Dashboards you pinned across Apollo, GDS and Support — always one click away.</div>
+
+            <div class="pin-grid" id="pinGrid">
+              <!-- cards injected -->
+              <button class="add-tile" onclick="return false">
+                <span class="plus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
+                Add dashboard
+                <small>Browse or search to pin more</small>
+              </button>
+            </div>
+          </div>
+
+          <!-- ===== EMPTY ===== -->
+          <div id="emptyWrap" class="empty-wrap">
+            <div class="sec-head"><h1>Your Home</h1><span class="spring"></span></div>
+            <div class="empty-panel">
+              <div class="empty-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.4 5 5.5.7-4 3.8 1 5.4L12 15.8 7.1 18.4l1-5.4-4-3.8 5.5-.7z"/></svg>
+              </div>
+              <h2>Pin dashboards to build your Home</h2>
+              <p>Your Home is a personal board. Pin the dashboards you check often and they'll appear right here.</p>
+              <div class="empty-cta">
+                <button class="btn pri" onclick="setState('pins')">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v5"/></svg>
+                  Browse dashboards
+                </button>
+              </div>
+            </div>
+
+            <div class="sug-head">
+              <h3>Suggested for you</h3>
+              <span class="pill">For Apollo &amp; Function teams</span>
+              <span class="spring"></span>
+              <button class="go" id="sugGo" onclick="setState('pins')">View your Home <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+            </div>
+            <div class="sug-list" id="sugList"><!-- rows injected --></div>
+          </div>
+        </div>
+
+        <!-- RIGHT RAIL -->
+        <aside class="rail">
+          <div class="rcard">
+            <div class="rcard-h">
+              <span class="ric" style="background:#ecfdf5;color:var(--pos)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>
+              <h3>GDS Workspace</h3>
+              <span class="meta">7d · views</span>
+            </div>
+            <div class="trend-row"><span class="rank">1</span><span class="tn">Data Platform Health</span><span class="tv tab-nums">128</span></div>
+            <div class="trend-row"><span class="rank">2</span><span class="tn">Pipeline SLA</span><span class="tv tab-nums">96</span></div>
+            <div class="trend-row"><span class="rank">3</span><span class="tn">Support Tickets &amp; CSAT</span><span class="tv tab-nums">74</span></div>
+            <div class="trend-row"><span class="rank">4</span><span class="tn">Cloud Cost Overview</span><span class="tv tab-nums">61</span></div>
+          </div>
+
+          <div class="rcard">
+            <div class="rcard-h">
+              <span class="ric" style="background:var(--primaryTint);color:var(--primary)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3 4 14h6l-1 7 9-11h-6z"/></svg></span>
+              <h3>Quick actions</h3>
+            </div>
+            <div class="qa-row"><span class="qic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span> New dashboard <span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></div>
+            <div class="qa-row"><span class="qic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg></span> Browse all dashboards <span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></div>
+            <div class="qa-row"><span class="qic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span> Open GDS Workspace <span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></div>
+            <div class="qa-row"><span class="qic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5 13.7 8 19 9.7 13.7 11.4 12 17l-1.7-5.6L5 9.7 10.3 8z"/></svg></span> Ask AI about your data <span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Explore by data type -->
+      <div class="explore">
+        <div class="explore-h"><h3>Explore by data type</h3><small>Jump to dashboards grouped by domain</small></div>
+        <div class="dt-row">
+          <div class="dt-tile"><span class="dt-ic" style="background:var(--tealTint);color:var(--teal)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 16v-5M13 16V8M18 16v-3"/></svg></span><div><b>Product</b><small>18 dashboards</small></div></div>
+          <div class="dt-tile"><span class="dt-ic" style="background:#ecfdf5;color:var(--pos)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/></svg></span><div><b>Data Platform</b><small>9 dashboards</small></div></div>
+          <div class="dt-tile"><span class="dt-ic" style="background:var(--primaryTint);color:var(--primary)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H8l-4 4V5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2z"/></svg></span><div><b>Support</b><small>6 dashboards</small></div></div>
+          <div class="dt-tile"><span class="dt-ic" style="background:#eef2ff;color:#4f6bed"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18a4 4 0 0 1 0-8 5 5 0 0 1 9.6-1.5A3.5 3.5 0 0 1 18 18z"/></svg></span><div><b>Cloud</b><small>5 dashboards</small></div></div>
+          <div class="dt-tile"><span class="dt-ic" style="background:#fff7e6;color:#d48806"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M16 5.5a3 3 0 0 1 0 5.5M21 20a5 5 0 0 0-4-4.9"/></svg></span><div><b>People</b><small>7 dashboards</small></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ---- icon helpers ---- */
+function starSVG(){return '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.5l2.6 5.3 5.9.85-4.25 4.15 1 5.85L12 16.9l-5.25 2.75 1-5.85L3.5 9.65l5.9-.85z"/></svg>';}
+function clockSVG(){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';}
+function openSVG(){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></svg>';}
+function dashSVG(){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 16v-5M13 16V8M18 16v-3"/></svg>';}
+
+/* sparkline from an array of values, up/down colour */
+function spark(vals,dir){
+  var w=100,h=34,min=Math.min.apply(null,vals),max=Math.max.apply(null,vals),rng=(max-min)||1;
+  var pts=vals.map(function(v,i){var x=(i/(vals.length-1))*w;var y=h-2-((v-min)/rng)*(h-6);return x.toFixed(1)+','+y.toFixed(1);});
+  var col=dir==='down'?'#ff4d4f':'#0891b2';
+  var fill=dir==='down'?'rgba(255,77,79,.08)':'rgba(8,145,178,.10)';
+  var area='0,'+h+' '+pts.join(' ')+' '+w+','+h;
+  return '<svg viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none">'+
+    '<polygon points="'+area+'" fill="'+fill+'"/>'+
+    '<polyline points="'+pts.join(' ')+'" fill="none" stroke="'+col+'" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>'+
+  '</svg>';
+}
+function barsHTML(vals){
+  var max=Math.max.apply(null,vals);
+  return '<div class="bars">'+vals.map(function(v){var hi=v>=max*0.98?' hi':'';return '<i class="'+ (hi?'hi':'') +'" style="height:'+Math.round((v/max)*100)+'%"></i>';}).join('')+'</div>';
+}
+
+/* pinned dashboards data */
+var PINS=[
+  {t:'Apollo DAU &amp; Retention', src:'Apollo · Product', upd:'12m ago', viz:'spark', vals:[42,45,44,48,51,49,54,58], delta:'+6.2%', dir:'up'},
+  {t:'Apollo Feature Adoption', src:'Apollo · Product', upd:'1h ago', viz:'bars', vals:[30,44,38,52,60,48,66], delta:'+11%', dir:'up'},
+  {t:'Apollo Funnel', src:'Apollo · Product', upd:'3h ago', viz:'thumb', label:'Funnel · 5 steps'},
+  {t:'Data Platform Health', src:'GDS · Data Platform', upd:'25m ago', viz:'spark', vals:[88,90,91,89,93,94,95,96], delta:'99.9% up', dir:'up'},
+  {t:'Pipeline SLA', src:'GDS · Data Operation', upd:'Today 08:00', viz:'bars', vals:[52,60,58,64,61,68,72], delta:'+3 SLA', dir:'up'},
+  {t:'Support Tickets &amp; CSAT', src:'CS · Support', upd:'2h ago', viz:'spark', vals:[70,66,64,62,60,58,55,52], delta:'-8.4%', dir:'down'}
+];
+
+/* suggested (empty state) */
+var SUGG=[
+  {t:'Crash &amp; Performance', src:'Apollo · Product'},
+  {t:'Cloud Cost Overview', src:'Infrastructure · Function'},
+  {t:'Company Headcount', src:'HRA · Function'},
+  {t:'Recruitment Funnel', src:'HRA · Function'}
+];
+
+function vizHTML(p){
+  if(p.viz==='spark') return '<div class="pc-viz">'+spark(p.vals,p.dir)+'</div>';
+  if(p.viz==='bars')  return '<div class="pc-viz">'+barsHTML(p.vals)+'</div>';
+  return '<div class="pc-viz thumb">'+p.label+'</div>';
+}
+
+function renderPins(){
+  var grid=document.getElementById('pinGrid');
+  var addTile=grid.querySelector('.add-tile');
+  // remove existing cards
+  Array.prototype.slice.call(grid.querySelectorAll('.pcard')).forEach(function(n){n.remove();});
+  PINS.forEach(function(p){
+    var el=document.createElement('div');
+    el.className='pcard';
+    el.innerHTML=
+      '<div class="pc-top">'+
+        '<div><div class="pc-title">'+p.t+'</div>'+
+        '<div class="pc-src">'+p.src+'</div></div>'+
+        '<button class="star" title="Unpin" aria-label="Unpin">'+starSVG()+'</button>'+
+      '</div>'+
+      vizHTML(p)+
+      '<div class="pc-foot">'+
+        '<span class="upd">'+clockSVG()+' Updated '+p.upd+'</span>'+
+        (p.delta?'<span class="delta '+p.dir+' tab-nums">'+p.delta+'</span>':'')+
+        '<span class="open" title="Open">'+openSVG()+'</span>'+
+      '</div>';
+    el.querySelector('.star').addEventListener('click',function(e){
+      e.stopPropagation();
+      var idx=PINS.indexOf(p);
+      el.classList.add('removing');
+      setTimeout(function(){ if(idx>-1) PINS.splice(idx,1); renderPins(); updatePinCount(); },200);
+    });
+    grid.insertBefore(el,addTile);
+  });
+}
+function updatePinCount(){
+  var pill=document.querySelector('#pinsWrap .pill');
+  if(pill) pill.textContent=PINS.length+' pinned';
+}
+
+var pinnedCount=0;
+function renderSugg(){
+  var list=document.getElementById('sugList');
+  list.innerHTML='';
+  SUGG.forEach(function(s,i){
+    var row=document.createElement('div');
+    row.className='sug-row';
+    row.innerHTML=
+      '<span class="sug-ic">'+dashSVG()+'</span>'+
+      '<div class="sug-meta"><b>'+s.t+'</b><small>'+s.src+'</small></div>'+
+      '<button class="pin-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.85-4.25 4.15 1 5.85L12 16.9l-5.25 2.75 1-5.85L3.5 9.65l5.9-.85z"/></svg> Pin</button>';
+    var btn=row.querySelector('.pin-btn');
+    btn.addEventListener('click',function(){
+      if(btn.classList.contains('done')) return;
+      btn.classList.add('done');
+      row.classList.add('pinned');
+      btn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Pinned';
+      // actually add it to the pinned board data
+      PINS.push({t:s.t, src:s.src, upd:'just now', viz:'thumb', label:'New pin'});
+      renderPins(); updatePinCount();
+      pinnedCount++;
+      var go=document.getElementById('sugGo'); if(go) go.classList.add('show');
+    });
+    list.appendChild(row);
+  });
+}
+
+function setState(s){
+  var pins=s==='pins';
+  document.getElementById('pinsWrap').style.display=pins?'block':'none';
+  document.getElementById('emptyWrap').style.display=pins?'none':'block';
+  document.getElementById('segPins').classList.toggle('on',pins);
+  document.getElementById('segEmpty').classList.toggle('on',!pins);
+}
+
+renderPins();
+renderSugg();
+setState('pins');
+</script>

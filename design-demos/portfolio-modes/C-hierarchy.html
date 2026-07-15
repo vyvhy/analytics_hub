@@ -1,0 +1,468 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portfolio — Direction C · Hierarchical drill</title>
+<style>
+  :root{
+    --primary:#F05A22; --primary-hover:#F3743F; --primary-pressed:#D8410F; --tint:#FDEAE3;
+    --ink:#1f1f1f; --muted:#595959; --muted-2:#8a8f98;
+    --border:#d9d9d9; --border-2:#f0f0f0; --hair:#ececec;
+    --bg:#f5f5f5; --card:#fff; --pos:#52c41a; --neg:#ff4d4f;
+    --radius:12px; --shadow:0 1px 2px rgba(16,24,40,.05);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:"Inter","IBM Plex Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    font-size:14px; line-height:1.45; -webkit-font-smoothing:antialiased;
+    padding:32px 16px 80px;
+  }
+  .wrap{max-width:880px; margin:0 auto}
+  .tnum{font-variant-numeric:tabular-nums; font-feature-settings:"tnum" 1}
+
+  /* demo chrome: mode toggle */
+  .modebar{display:flex; align-items:center; gap:12px; margin-bottom:16px}
+  .modebar .lbl{font-size:12px; color:var(--muted-2); font-weight:600; letter-spacing:.02em}
+  .seg{display:inline-flex; background:#fff; border:1px solid var(--border); border-radius:10px; padding:3px; box-shadow:var(--shadow)}
+  .seg button{
+    appearance:none; border:0; background:transparent; cursor:pointer;
+    font:inherit; font-size:13px; font-weight:600; color:var(--muted);
+    padding:7px 14px; border-radius:7px; white-space:nowrap; transition:background .12s,color .12s;
+  }
+  .seg button:hover{color:var(--ink)}
+  .seg button[aria-pressed="true"]{background:var(--primary); color:#fff}
+
+  /* card */
+  .card{background:var(--card); border:1px solid var(--border); border-radius:var(--radius); box-shadow:var(--shadow); overflow:hidden}
+
+  /* header */
+  .head{display:flex; align-items:flex-start; justify-content:space-between; gap:16px; padding:20px 24px 16px}
+  .head h1{margin:0; font-size:18px; font-weight:700; letter-spacing:-.01em}
+  .head .sub{margin:3px 0 0; font-size:13px; color:var(--muted-2)}
+
+  /* scope control */
+  .scope{position:relative; flex:none}
+  .scope-chip{
+    display:inline-flex; align-items:center; gap:8px; height:34px; padding:0 12px;
+    border:1px solid var(--border); border-radius:8px; background:#fff; color:var(--ink);
+    font-size:13px; font-weight:600; white-space:nowrap;
+  }
+  .scope-chip .dot{width:6px; height:6px; border-radius:50%; background:var(--primary)}
+  button.scope-chip{cursor:pointer; transition:border-color .12s, background .12s}
+  button.scope-chip:hover{border-color:var(--primary); background:var(--tint)}
+  button.scope-chip svg{color:var(--muted-2)}
+  .menu{
+    position:absolute; right:0; top:40px; z-index:20; min-width:230px;
+    background:#fff; border:1px solid var(--border); border-radius:10px; box-shadow:0 8px 24px rgba(16,24,40,.12);
+    padding:5px; display:none;
+  }
+  .menu.open{display:block}
+  .menu button{
+    appearance:none; width:100%; text-align:left; border:0; background:transparent; cursor:pointer;
+    font:inherit; font-size:13px; color:var(--ink); padding:8px 10px; border-radius:6px;
+    display:flex; align-items:center; justify-content:space-between; gap:14px;
+  }
+  .menu button:hover{background:var(--bg)}
+  .menu button[aria-checked="true"]{color:var(--primary); font-weight:700}
+  .menu .cnt{font-variant-numeric:tabular-nums; color:var(--muted-2); font-weight:600}
+  .menu button[aria-checked="true"] .cnt{color:var(--primary)}
+  .menu .sep{height:1px; background:var(--hair); margin:5px 6px}
+  .menu .grp{font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--muted-2); padding:6px 10px 3px}
+
+  /* KPI strip */
+  .kpis{display:grid; grid-template-columns:repeat(4,1fr); border-top:1px solid var(--hair); border-bottom:1px solid var(--hair)}
+  .kpi{padding:14px 24px; border-left:1px solid var(--hair)}
+  .kpi:first-child{border-left:0}
+  .kpi .k-lbl{font-size:11px; font-weight:600; letter-spacing:.05em; text-transform:uppercase; color:var(--muted-2)}
+  .kpi .k-val{font-size:22px; font-weight:700; letter-spacing:-.02em; margin-top:4px}
+  .kpi .k-sub{font-size:12px; margin-top:3px; color:var(--muted)}
+
+  /* table */
+  .tbl{padding:6px 0 4px}
+  .th, .row{
+    display:grid; align-items:center;
+    grid-template-columns:40px minmax(150px,1fr) 118px 210px 74px 60px 74px;
+    padding:0 24px;
+  }
+  .th{height:34px; border-bottom:1px solid var(--hair)}
+  .th span{font-size:11px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--muted-2)}
+  .th .r{text-align:right}
+
+  .row{min-height:46px; border-bottom:1px solid var(--hair); position:relative}
+  .row:last-child{border-bottom:0}
+  .col-rank{color:var(--muted-2); font-weight:600; font-size:13px}
+  .col-name{display:flex; align-items:center; gap:8px; min-width:0}
+  .col-name .name{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .col-studio{color:var(--muted); font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .col-gb{display:flex; flex-direction:column; align-items:stretch; gap:5px; padding-right:6px}
+  .col-gb .gb-val{text-align:right; font-weight:700; font-size:13px}
+  .track{height:5px; border-radius:3px; background:var(--border-2); overflow:hidden}
+  .track .fill{height:100%; border-radius:3px}
+  .col-delta{text-align:right}
+  .col-pct{text-align:right; color:var(--muted); font-size:13px}
+  .col-trend{display:flex; justify-content:flex-end; align-items:center}
+
+  .delta{font-size:13px; font-weight:600; white-space:nowrap; font-variant-numeric:tabular-nums}
+  .delta.pos{color:var(--pos)} .delta.neg{color:var(--neg)}
+
+  /* studio group row */
+  .row.studio{cursor:pointer; background:#fff; transition:background .1s}
+  .row.studio:hover{background:#fafafa}
+  .row.studio .col-name{font-weight:700; font-size:14px}
+  .chev{color:var(--muted-2); flex:none; transition:transform .15s; transform:rotate(0deg)}
+  .row.studio.open .chev{transform:rotate(90deg)}
+  .gcount{font-size:11px; font-weight:600; color:var(--muted-2); background:var(--bg); border:1px solid var(--hair); border-radius:20px; padding:1px 8px; flex:none}
+  .row.studio .fill{background:var(--primary)}
+
+  /* game sub-row */
+  .row.game{cursor:pointer; transition:background .1s}
+  .row.game:hover{background:var(--tint)}
+  .row.game.nested{background:#fcfcfc; box-shadow:inset 3px 0 0 var(--border-2)}
+  .row.game.nested:hover{background:var(--tint); box-shadow:inset 3px 0 0 var(--primary)}
+  .row.game .col-name{padding-left:0}
+  .row.game.nested .col-rank{padding-left:16px; font-size:12px}
+  .row.game .fill{background:var(--primary)}
+  .row.game.nested .fill{background:var(--primary-hover)}
+  .row.game .drill{opacity:0; color:var(--muted-2); transition:opacity .12s; margin-left:2px}
+  .row.game:hover .drill{opacity:1}
+  .hidden{display:none !important}
+
+  .status{min-height:20px; padding:0 24px 12px; font-size:12px; color:var(--primary); font-weight:600}
+  .foot{padding:12px 24px 16px; border-top:1px solid var(--hair); font-size:12px; color:var(--muted-2)}
+  .scale-note{font-style:normal}
+</style>
+
+<div class="wrap">
+  <div class="modebar">
+    <span class="lbl">VIEW</span>
+    <div class="seg" role="group" aria-label="Portfolio mode">
+      <button id="m1" aria-pressed="false">Mode 1: My games (few)</button>
+      <button id="m2" aria-pressed="true">Mode 2: Studios / All (FP&amp;A)</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="head">
+      <div>
+        <h1>Portfolio</h1>
+        <p class="sub">Last 7 days · compared to previous period</p>
+      </div>
+      <div class="scope" id="scopeHost"></div>
+    </div>
+
+    <div class="kpis" id="kpis"></div>
+
+    <div class="tbl">
+      <div class="th">
+        <span>#</span>
+        <span id="th-name">Studio / Game</span>
+        <span>Studio</span>
+        <span class="r">Gross Booking</span>
+        <span class="r">Δ vs prev</span>
+        <span class="r">% port.</span>
+        <span class="r">Trend</span>
+      </div>
+      <div id="body"></div>
+    </div>
+
+    <div class="status" id="status"></div>
+    <div class="foot" id="foot"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  // ---- data --------------------------------------------------------------
+  var STUDIOS = [
+    { id:"gs1", name:"Game Studio 1", delta:8, games:[
+      {name:"Lineage 2 Mobile", gb:9.4, delta:6,  rank:2},
+      {name:"Gunny Origin",      gb:5.2, delta:18, rank:4},
+      {name:"Vo Lam Truyen Ky",  gb:2.6, delta:-3, rank:7},
+      {name:"Dau Truong Chan Ly",gb:0.9, delta:9,  rank:10},
+      {name:"Tay Du VNG",        gb:0.5, delta:-3, rank:11},
+      {name:"Play Together VNG", gb:0.2, delta:12, rank:12}
+    ]},
+    { id:"dreamers", name:"Dreamers", delta:12, games:[
+      {name:"Nghich Thuy Han", gb:12.1, delta:12, rank:1}
+    ]},
+    { id:"gs2", name:"Game Studio 2", delta:1, games:[
+      {name:"JX1 Castle Siege",  gb:7.8, delta:-2, rank:3},
+      {name:"Kiem The Origin",   gb:4.1, delta:4,  rank:5}
+    ]},
+    { id:"fast", name:"Fast", delta:9, games:[
+      {name:"Dau La Mini", gb:3.2, delta:9, rank:6}
+    ]},
+    { id:"vng", name:"VNGGames", delta:7, games:[
+      {name:"Au Di Nhe", gb:1.4, delta:7, rank:8}
+    ]},
+    { id:"roblox", name:"Roblox Studio", delta:5, games:[
+      {name:"Roblox VN", gb:1.1, delta:5, rank:9}
+    ]}
+  ];
+  STUDIOS.forEach(function(s){ s.gb = s.games.reduce(function(a,g){return a+g.gb;},0); });
+
+  var MODE1 = [
+    {name:"Gunny Origin",      studio:"Game Studio 1", gb:5.2, delta:18},
+    {name:"Au Di Nhe",         studio:"VNGGames",      gb:1.4, delta:7},
+    {name:"Play Together VNG", studio:"Game Studio 1", gb:0.2, delta:12}
+  ];
+
+  var ARPPU = 94358;                       // blended, kept constant → consistent PU
+  var TOTAL_ALL = STUDIOS.reduce(function(a,s){return a+s.gb;},0); // 48.5
+  var TOTAL_M1  = MODE1.reduce(function(a,g){return a+g.gb;},0);   // 6.8
+
+  // ---- state -------------------------------------------------------------
+  var state = { mode:2, scope:"all", open:{} };
+
+  // ---- helpers -----------------------------------------------------------
+  function fmtGB(v){ return v.toFixed(1)+"B"; }
+  function fmtPU(gbUnits){
+    var pu = Math.round(gbUnits*1e9/ARPPU);
+    return Math.round(pu/1000)+"K";
+  }
+  function fmtPct(part,base){ return (base? (part/base*100):0).toFixed(1)+"%"; }
+  function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+  function deltaHTML(d){
+    var pos = d>=0;
+    return '<span class="delta '+(pos?"pos":"neg")+'">'+(pos?"▲":"▼")+" "+Math.abs(d)+"%</span>";
+  }
+
+  function spark(delta, seed){
+    var w=58, h=18, n=12, pad=1.5;
+    var s = (seed*9301+49297)>>>0;
+    function rnd(){ s=(s*1103515245+12345)>>>0; return (s>>>8)/16777216; }
+    var slope = Math.max(-1,Math.min(1, delta/22));
+    var pts=[];
+    for(var i=0;i<n;i++){
+      var t=i/(n-1);
+      var val=0.5 + slope*(t-0.5)*1.55 + (rnd()-0.5)*0.16;
+      val=Math.max(0.08,Math.min(0.92,val));
+      var x=pad + t*(w-2*pad);
+      var y=pad + (1-val)*(h-2*pad);
+      pts.push(x.toFixed(1)+","+y.toFixed(1));
+    }
+    var col = delta>=0 ? "#52c41a" : "#ff4d4f";
+    return '<svg width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" aria-hidden="true">'+
+           '<polyline fill="none" stroke="'+col+'" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" points="'+pts.join(" ")+'"/></svg>';
+  }
+
+  var CHEV = '<svg class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"/></svg>';
+  var CARET = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>';
+  var ARROW = '<svg class="drill" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>';
+
+  function trackHTML(gb, max, nested){
+    var pct = max>0 ? Math.max(2, gb/max*100) : 0;
+    return '<div class="track"><div class="fill" style="width:'+pct.toFixed(1)+'%"></div></div>';
+  }
+
+  function gameRow(g, opts){
+    // opts: {rank, studio, max, pctBase, nested}
+    return '<div class="row game'+(opts.nested?" nested":"")+'" data-game="'+esc(g.name)+'">'+
+      '<div class="col-rank tnum">'+opts.rank+'</div>'+
+      '<div class="col-name"><span class="name">'+esc(g.name)+'</span>'+ARROW+'</div>'+
+      '<div class="col-studio">'+esc(opts.studio)+'</div>'+
+      '<div class="col-gb"><span class="gb-val tnum">'+fmtGB(g.gb)+'</span>'+trackHTML(g.gb,opts.max)+'</div>'+
+      '<div class="col-delta">'+deltaHTML(g.delta)+'</div>'+
+      '<div class="col-pct tnum">'+fmtPct(g.gb,opts.pctBase)+'</div>'+
+      '<div class="col-trend">'+spark(g.delta, g.name.length*7+Math.round(g.gb*10))+'</div>'+
+    '</div>';
+  }
+
+  function studioRow(s, idx, max){
+    var open = !!state.open[s.id];
+    return '<div class="row studio'+(open?" open":"")+'" data-studio="'+s.id+'" role="button" tabindex="0" aria-expanded="'+open+'">'+
+      '<div class="col-rank tnum">'+(idx+1)+'</div>'+
+      '<div class="col-name">'+CHEV+'<span class="name">'+esc(s.name)+'</span>'+
+        '<span class="gcount tnum">'+s.games.length+' game'+(s.games.length>1?"s":"")+'</span></div>'+
+      '<div class="col-studio"></div>'+
+      '<div class="col-gb"><span class="gb-val tnum">'+fmtGB(s.gb)+'</span>'+trackHTML(s.gb,max)+'</div>'+
+      '<div class="col-delta">'+deltaHTML(s.delta)+'</div>'+
+      '<div class="col-pct tnum">'+fmtPct(s.gb,TOTAL_ALL)+'</div>'+
+      '<div class="col-trend">'+spark(s.delta, s.name.length*11+Math.round(s.gb*3))+'</div>'+
+    '</div>';
+  }
+
+  // ---- scope control -----------------------------------------------------
+  function renderScope(){
+    var host = document.getElementById("scopeHost");
+    if(state.mode===1){
+      host.innerHTML = '<span class="scope-chip"><span class="dot"></span>My games · 3</span>';
+      return;
+    }
+    var label = state.scope==="all"
+      ? "All VNGGames · 12"
+      : (function(){ var s=find(state.scope); return "All "+s.name+" · "+s.games.length; })();
+
+    var items = '<div class="grp">Scope</div>'+
+      menuItem("all","All VNGGames",12)+
+      '<div class="sep"></div><div class="grp">Drill to a studio</div>'+
+      STUDIOS.map(function(s){ return menuItem(s.id, s.name, s.games.length); }).join("");
+
+    host.innerHTML =
+      '<button class="scope-chip" id="scopeBtn" aria-haspopup="true" aria-expanded="false">'+
+        '<span class="dot"></span>'+esc(label)+CARET+'</button>'+
+      '<div class="menu" id="scopeMenu" role="menu">'+items+'</div>';
+
+    var btn=document.getElementById("scopeBtn"), menu=document.getElementById("scopeMenu");
+    btn.addEventListener("click", function(e){
+      e.stopPropagation();
+      var isOpen = menu.classList.toggle("open");
+      btn.setAttribute("aria-expanded", isOpen);
+    });
+    menu.addEventListener("click", function(e){
+      var b=e.target.closest("button[data-scope]"); if(!b) return;
+      state.scope = b.getAttribute("data-scope");
+      menu.classList.remove("open"); btn.setAttribute("aria-expanded","false");
+      render();
+    });
+  }
+  function menuItem(id,name,cnt){
+    var on = state.scope===id;
+    return '<button data-scope="'+id+'" role="menuitemradio" aria-checked="'+on+'">'+
+      '<span>'+esc(name)+'</span><span class="cnt">'+cnt+'</span></button>';
+  }
+  function find(id){ for(var i=0;i<STUDIOS.length;i++){ if(STUDIOS[i].id===id) return STUDIOS[i]; } return null; }
+
+  // ---- KPIs --------------------------------------------------------------
+  function renderKPIs(){
+    var gb, gd, gamesN, studiosN, pd, ad=2;
+    if(state.mode===1){
+      gb=TOTAL_M1; gd=15; pd=9; gamesN=3; studiosN=2;
+    } else if(state.scope==="all"){
+      gb=TOTAL_ALL; gd=8; pd=6; gamesN=12; studiosN=6;
+    } else {
+      var s=find(state.scope);
+      gb=s.gb; gd=s.delta; pd=Math.max(1,s.delta-1); gamesN=s.games.length; studiosN=1;
+    }
+    var gamesSub = studiosN===1 ? "1 studio" : studiosN+" studios";
+    var host=document.getElementById("kpis");
+    host.innerHTML =
+      kpi("Total Gross Booking", fmtGB(gb), deltaHTML(gd)+" vs prev") +
+      kpi("Total PU", fmtPU(gb), deltaHTML(pd)+" vs prev") +
+      kpi("Blended ARPPU", "94.4K", deltaHTML(ad)+" vs prev") +
+      kpi("Games", String(gamesN), '<span style="color:var(--muted-2)">'+gamesSub+'</span>');
+  }
+  function kpi(lbl,val,sub){
+    return '<div class="kpi"><div class="k-lbl">'+lbl+'</div>'+
+      '<div class="k-val tnum">'+val+'</div><div class="k-sub">'+sub+'</div></div>';
+  }
+
+  // ---- body --------------------------------------------------------------
+  function renderBody(){
+    var body=document.getElementById("body");
+    var html="";
+    if(state.mode===1){
+      var max1=Math.max.apply(null,MODE1.map(function(g){return g.gb;}));
+      MODE1.forEach(function(g,i){
+        html+=gameRow(g,{rank:i+1, studio:g.studio, max:max1, pctBase:TOTAL_M1, nested:false});
+      });
+    } else if(state.scope==="all"){
+      var maxStudio=Math.max.apply(null,STUDIOS.map(function(s){return s.gb;}));
+      STUDIOS.forEach(function(s,i){
+        html+=studioRow(s,i,maxStudio);
+        var open=!!state.open[s.id];
+        s.games.forEach(function(g){
+          html+=gameRow(g,{rank:"#"+g.rank, studio:s.name, max:maxStudio, pctBase:TOTAL_ALL, nested:true});
+        });
+        // hide nested rows when collapsed by tagging — handled after insert
+        void open;
+      });
+    } else {
+      var s=find(state.scope);
+      var maxG=Math.max.apply(null,s.games.map(function(g){return g.gb;}));
+      s.games.forEach(function(g,i){
+        html+=gameRow(g,{rank:i+1, studio:s.name, max:maxG, pctBase:TOTAL_ALL, nested:false});
+      });
+    }
+    body.innerHTML=html;
+
+    // apply collapse: hide nested rows whose parent studio is not open
+    if(state.mode===2 && state.scope==="all"){
+      var rows=body.children, current=null, currentOpen=true;
+      for(var i=0;i<rows.length;i++){
+        var r=rows[i];
+        if(r.classList.contains("studio")){
+          current=r.getAttribute("data-studio");
+          currentOpen=!!state.open[current];
+        } else if(r.classList.contains("nested")){
+          if(!currentOpen) r.classList.add("hidden");
+        }
+      }
+    }
+  }
+
+  // ---- footer ------------------------------------------------------------
+  function renderFoot(){
+    var f=document.getElementById("foot");
+    if(state.mode===1){
+      f.innerHTML='<span class="scale-note">Same leaderboard component — with just 3 games it renders flat. No studio grouping needed at this scale.</span>';
+    } else if(state.scope==="all"){
+      f.innerHTML='<span class="scale-note">6 studio rows · 12 games. Studios collapsed by default — expand only what you need. At ~87 games this stays 6–10 rows; drill into a studio, then a game. Bars-by-studio are the collapsed rows themselves.</span>';
+    } else {
+      var s=find(state.scope);
+      f.innerHTML='<span class="scale-note">Drilled to '+esc(s.name)+' — the hierarchy flattens to this studio’s '+s.games.length+' game'+(s.games.length>1?"s":"")+'. Use the scope selector to return to All VNGGames.</span>';
+    }
+  }
+
+  // ---- master render -----------------------------------------------------
+  function render(){
+    renderScope();
+    renderKPIs();
+    renderBody();
+    renderFoot();
+    document.getElementById("th-name").textContent =
+      (state.mode===2 && state.scope==="all") ? "Studio / Game" : "Game";
+  }
+
+  // ---- events ------------------------------------------------------------
+  function setMode(m){
+    state.mode=m; state.scope="all"; state.open={};
+    document.getElementById("m1").setAttribute("aria-pressed", m===1);
+    document.getElementById("m2").setAttribute("aria-pressed", m===2);
+    render();
+  }
+  document.getElementById("m1").addEventListener("click", function(){ setMode(1); });
+  document.getElementById("m2").addEventListener("click", function(){ setMode(2); });
+
+  var statusTimer=null;
+  document.getElementById("body").addEventListener("click", function(e){
+    var st=e.target.closest("[data-studio]");
+    if(st){
+      var id=st.getAttribute("data-studio");
+      state.open[id]=!state.open[id];
+      render();
+      return;
+    }
+    var g=e.target.closest("[data-game]");
+    if(g){
+      flash("Opening "+g.getAttribute("data-game")+" · Key metrics →");
+    }
+  });
+  document.getElementById("body").addEventListener("keydown", function(e){
+    if((e.key==="Enter"||e.key===" ") && e.target.classList && e.target.classList.contains("studio")){
+      e.preventDefault();
+      var id=e.target.getAttribute("data-studio");
+      state.open[id]=!state.open[id];
+      render();
+    }
+  });
+  function flash(msg){
+    var el=document.getElementById("status");
+    el.textContent=msg;
+    if(statusTimer) clearTimeout(statusTimer);
+    statusTimer=setTimeout(function(){ el.textContent=""; }, 1800);
+  }
+  document.addEventListener("click", function(){
+    var m=document.getElementById("scopeMenu");
+    if(m && m.classList.contains("open")){
+      m.classList.remove("open");
+      var b=document.getElementById("scopeBtn"); if(b) b.setAttribute("aria-expanded","false");
+    }
+  });
+
+  render();
+})();
+</script>

@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1440, initial-scale=1" />
+<title>Customize your Home — Analytics Zone</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --orange:#F05A22; --orange-hover:#F3743F; --orange-pressed:#D8410F; --orange-tint:#FDEAE3;
+    --ink:#1f1f1f; --muted:#595959; --muted2:#8a8f98;
+    --border:#d9d9d9; --border-soft:#f0f0f0;
+    --bg:#f5f5f5; --card:#ffffff;
+    --pos:#52c41a; --neg:#ff4d4f;
+    --sh-sm:0 1px 2px rgba(16,24,40,.05);
+    --sh-md:0 10px 28px rgba(16,24,40,.09);
+    --sh-drag:0 18px 40px rgba(16,24,40,.20);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Inter',system-ui,sans-serif;
+    background:#e9e9ea; color:var(--ink);
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  .stage{
+    width:1440px; margin:0 auto; position:relative;
+    min-height:1000px; background:var(--bg);
+    overflow:hidden;
+  }
+
+  /* ---------- Top bar ---------- */
+  .topbar{
+    height:56px; background:var(--card); border-bottom:1px solid var(--border-soft);
+    display:flex; align-items:center; gap:20px; padding:0 24px;
+    position:relative; z-index:5;
+  }
+  .brand{display:flex; align-items:center; gap:10px; font-weight:700; font-size:15px; letter-spacing:-.01em;}
+  .brand .mark{width:26px; height:26px; border-radius:7px; background:var(--orange);
+    display:flex; align-items:center; justify-content:center; color:#fff;}
+  .topnav{display:flex; gap:4px; margin-left:12px;}
+  .topnav a{font-size:13.5px; color:var(--muted); text-decoration:none; padding:7px 12px; border-radius:7px; font-weight:500;}
+  .topnav a.active{color:var(--ink); background:#f2f2f3;}
+  .top-right{margin-left:auto; display:flex; align-items:center; gap:14px;}
+  .searchbar{display:flex; align-items:center; gap:8px; width:260px; height:36px; border:1px solid var(--border);
+    border-radius:9px; padding:0 12px; color:var(--muted2); font-size:13px; background:#fafafa;}
+  .icon-btn{width:36px; height:36px; border-radius:9px; border:1px solid var(--border); background:var(--card);
+    display:flex; align-items:center; justify-content:center; color:var(--muted); cursor:pointer;}
+  .avatar{width:34px; height:34px; border-radius:50%; background:var(--orange); color:#fff; font-weight:600;
+    display:flex; align-items:center; justify-content:center; font-size:14px;}
+
+  /* ---------- Home behind ---------- */
+  .home{padding:28px 40px 60px; position:relative; z-index:1;}
+  .home-head{display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:22px;}
+  .greeting h1{font-size:24px; font-weight:700; margin:0 0 6px; letter-spacing:-.02em;}
+  .role-line{display:flex; align-items:center; gap:10px; font-size:13px; color:var(--muted);}
+  .chip{display:inline-flex; align-items:center; gap:6px; background:#fff; border:1px solid var(--border);
+    padding:4px 10px; border-radius:999px; font-size:12px; font-weight:500; color:var(--muted);}
+  .chip .dot{width:6px; height:6px; border-radius:50%; background:var(--orange);}
+  .btn{display:inline-flex; align-items:center; gap:8px; height:38px; padding:0 14px; border-radius:9px;
+    font-size:13.5px; font-weight:600; cursor:pointer; border:1px solid var(--border); background:var(--card); color:var(--ink);}
+  .btn.primary{background:var(--orange); border-color:var(--orange); color:#fff;}
+  .btn.active-state{background:var(--orange-tint); border-color:var(--orange); color:var(--orange-pressed);}
+
+  .grid{display:grid; grid-template-columns:repeat(12,1fr); gap:18px;}
+  .wcard{background:var(--card); border:1px solid var(--border-soft); border-radius:12px; box-shadow:var(--sh-sm);
+    padding:16px 18px; transition:opacity .25s ease, filter .25s ease;}
+  .wcard.off{display:none;}
+  .wcard-head{display:flex; align-items:center; gap:9px; margin-bottom:12px;}
+  .wcard-head .wi{width:26px; height:26px; border-radius:7px; background:var(--orange-tint); color:var(--orange-pressed);
+    display:flex; align-items:center; justify-content:center;}
+  .wcard-head h3{font-size:14px; font-weight:600; margin:0;}
+  .wcard-head .more{margin-left:auto; color:var(--muted2);}
+
+  .kpi-row{display:grid; grid-template-columns:repeat(4,1fr); gap:12px;}
+  .kpi{border:1px solid var(--border-soft); border-radius:10px; padding:12px;}
+  .kpi .lbl{font-size:11.5px; color:var(--muted2); margin-bottom:6px; text-transform:uppercase; letter-spacing:.03em;}
+  .kpi .val{font-size:20px; font-weight:700; letter-spacing:-.02em;}
+  .kpi .delta{font-size:12px; font-weight:600; margin-top:3px;}
+  .delta.pos{color:var(--pos);} .delta.neg{color:var(--neg);}
+  .ph{background:repeating-linear-gradient(45deg,#f3f3f4,#f3f3f4 10px,#eeeeef 10px,#eeeeef 20px);
+    border:1px dashed #dcdcdd; border-radius:9px; color:#9a9a9a; font-size:12px; font-weight:500;
+    display:flex; align-items:center; justify-content:center;}
+
+  .lead-table{width:100%; border-collapse:collapse; font-size:13px;}
+  .lead-table th{text-align:left; font-size:11px; color:var(--muted2); font-weight:600; text-transform:uppercase;
+    letter-spacing:.03em; padding:6px 8px; border-bottom:1px solid var(--border-soft);}
+  .lead-table td{padding:9px 8px; border-bottom:1px solid var(--border-soft);}
+  .rank{width:20px; height:20px; border-radius:6px; background:#f2f2f3; color:var(--muted); font-size:11px;
+    font-weight:700; display:inline-flex; align-items:center; justify-content:center;}
+  .bar{height:6px; border-radius:3px; background:var(--orange); }
+
+  .interest-list{display:flex; flex-direction:column; gap:9px;}
+  .interest-item{display:flex; align-items:center; gap:10px; font-size:13px;}
+  .interest-item .tag{margin-left:auto; font-size:11px; color:var(--muted2);}
+  .mini-ic{width:24px; height:24px; border-radius:6px; background:#f2f2f3; color:var(--muted);
+    display:flex; align-items:center; justify-content:center;}
+
+  .ai-card{background:linear-gradient(180deg,#fff, #fffaf7); border:1px solid var(--orange-tint);}
+  .ai-body{font-size:13px; color:var(--muted); line-height:1.55;}
+  .ai-body b{color:var(--ink); font-weight:600;}
+
+  .gds-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .gds-tile{border:1px solid var(--border-soft); border-radius:9px; padding:10px 12px;}
+  .gds-tile .t{font-size:12.5px; font-weight:600;}
+  .gds-tile .s{font-size:11.5px; color:var(--muted2); margin-top:2px;}
+
+  /* ---------- Scrim ---------- */
+  .scrim{position:absolute; inset:56px 0 0 0; background:rgba(20,22,26,.32); z-index:20;
+    backdrop-filter:saturate(.9) blur(.5px);}
+
+  /* ---------- Panel / drawer ---------- */
+  .panel{
+    position:absolute; top:0; right:0; bottom:0; width:452px; background:var(--card);
+    z-index:30; box-shadow:-14px 0 40px rgba(16,24,40,.16);
+    display:flex; flex-direction:column; border-left:1px solid var(--border-soft);
+  }
+  .panel-head{padding:20px 22px 16px; border-bottom:1px solid var(--border-soft);}
+  .panel-title-row{display:flex; align-items:center; justify-content:space-between;}
+  .panel-title-row h2{font-size:17px; font-weight:700; margin:0; letter-spacing:-.01em;}
+  .close-x{width:32px; height:32px; border-radius:8px; border:1px solid var(--border); background:#fff;
+    display:flex; align-items:center; justify-content:center; color:var(--muted); cursor:pointer;}
+  .role-note{display:flex; align-items:center; gap:8px; margin-top:12px; font-size:12.5px; color:var(--muted);
+    background:#fafafb; border:1px solid var(--border-soft); border-radius:9px; padding:9px 11px;}
+  .role-note .badge{display:inline-flex; align-items:center; gap:6px; font-weight:600; color:var(--ink);}
+  .reset-link{margin-left:auto; color:var(--orange); font-weight:600; font-size:12.5px; text-decoration:none; cursor:pointer; white-space:nowrap;}
+  .reset-link:hover{color:var(--orange-pressed);}
+
+  .panel-body{flex:1; overflow-y:auto; padding:14px 18px 24px;}
+  .section-label{display:flex; align-items:center; gap:8px; font-size:11px; font-weight:700; text-transform:uppercase;
+    letter-spacing:.05em; color:var(--muted2); margin:6px 4px 10px;}
+  .section-label .count{font-weight:600; color:var(--muted2); background:#f2f2f3; border-radius:999px; padding:1px 8px; font-size:10.5px; letter-spacing:0;}
+
+  .blk{display:flex; align-items:center; gap:11px; padding:11px 12px; border:1px solid var(--border-soft);
+    border-radius:11px; background:#fff; margin-bottom:9px; position:relative; transition:box-shadow .15s, border-color .15s, background .15s;}
+  .blk:hover{border-color:var(--border); box-shadow:var(--sh-sm);}
+  .blk.dragging{box-shadow:var(--sh-drag); border-color:var(--orange); transform:rotate(-1.4deg) scale(1.015);
+    background:#fff; z-index:2; opacity:.98;}
+  .drag-gap{height:60px; border:2px dashed var(--orange); background:var(--orange-tint); border-radius:11px;
+    margin-bottom:9px; display:flex; align-items:center; justify-content:center; color:var(--orange-pressed);
+    font-size:12px; font-weight:600;}
+  .grip{color:var(--muted2); cursor:grab; display:flex; flex-direction:column; gap:2px; padding:2px; flex:0 0 auto;}
+  .grip:active{cursor:grabbing;}
+  .grip .col{display:flex; gap:2px;}
+  .grip .d{width:3px; height:3px; border-radius:50%; background:currentColor;}
+  .blk-ic{width:32px; height:32px; border-radius:8px; background:#f4f4f5; color:var(--muted);
+    display:flex; align-items:center; justify-content:center; flex:0 0 auto;}
+  .blk.on .blk-ic{background:var(--orange-tint); color:var(--orange-pressed);}
+  .blk-txt{min-width:0; flex:1;}
+  .blk-txt .n{font-size:13.5px; font-weight:600; display:flex; align-items:center; gap:7px;}
+  .blk-txt .d2{font-size:11.5px; color:var(--muted2); margin-top:2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .rec-tag{font-size:10px; font-weight:700; color:var(--orange-pressed); background:var(--orange-tint);
+    border-radius:5px; padding:1px 6px; letter-spacing:.02em; text-transform:uppercase;}
+
+  /* toggle */
+  .toggle{width:40px; height:23px; border-radius:999px; background:#d5d5d8; position:relative; cursor:pointer;
+    flex:0 0 auto; transition:background .18s;}
+  .toggle::after{content:""; position:absolute; top:2.5px; left:2.5px; width:18px; height:18px; border-radius:50%;
+    background:#fff; box-shadow:0 1px 2px rgba(0,0,0,.25); transition:left .18s;}
+  .toggle.on{background:var(--orange);}
+  .toggle.on::after{left:19.5px;}
+  .blk.off{opacity:.72;}
+  .blk.off .blk-txt .n{color:var(--muted);}
+
+  /* add section */
+  .add-head{display:flex; align-items:center; gap:8px; padding:12px 12px; border:1px solid var(--border-soft);
+    border-radius:11px; background:#fafafb; cursor:pointer; margin-top:6px;}
+  .add-head .plus{width:26px; height:26px; border-radius:7px; border:1px dashed var(--border); color:var(--muted);
+    display:flex; align-items:center; justify-content:center;}
+  .add-head .t{font-size:13.5px; font-weight:600;}
+  .add-head .s{font-size:11.5px; color:var(--muted2);}
+  .add-head .caret{margin-left:auto; color:var(--muted2); transition:transform .2s;}
+  .add-head.open .caret{transform:rotate(180deg);}
+  .add-list{margin-top:9px;}
+  .add-row{display:flex; align-items:center; gap:11px; padding:10px 12px; border:1px solid var(--border-soft);
+    border-radius:11px; margin-bottom:8px; background:#fff;}
+  .add-btn{margin-left:auto; height:30px; padding:0 12px; border-radius:8px; border:1px solid var(--orange);
+    color:var(--orange-pressed); background:#fff; font-size:12.5px; font-weight:600; cursor:pointer;
+    display:inline-flex; align-items:center; gap:5px; flex:0 0 auto;}
+  .add-btn:hover{background:var(--orange-tint);}
+  .add-btn.added{border-color:var(--border); color:var(--muted); background:#f6f6f6; cursor:default;}
+
+  .panel-foot{padding:14px 20px; border-top:1px solid var(--border-soft); display:flex; gap:10px; background:#fff;}
+  .panel-foot .btn{flex:1; justify-content:center;}
+  .hint{font-size:11.5px; color:var(--muted2); display:flex; align-items:center; gap:6px; margin:2px 4px 12px;}
+</style>
+</head>
+<body>
+<div class="stage">
+
+  <!-- ============ TOP BAR ============ -->
+  <div class="topbar">
+    <div class="brand">
+      <span class="mark">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M4 14l4-6 4 4 4-8 4 10" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      Analytics Zone
+    </div>
+    <nav class="topnav">
+      <a class="active" href="#">Home</a>
+      <a href="#">Dashboards</a>
+      <a href="#">Metrics</a>
+      <a href="#">Datasets</a>
+      <a href="#">Data apps</a>
+    </nav>
+    <div class="top-right">
+      <div class="searchbar">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="M20 20l-3-3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        Search dashboards, metrics…
+      </div>
+      <div class="icon-btn">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M6 8a6 6 0 1112 0c0 5 2 6 2 6H4s2-1 2-6z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 20a2 2 0 004 0" stroke="currentColor" stroke-width="1.8"/></svg>
+      </div>
+      <div class="avatar">A</div>
+    </div>
+  </div>
+
+  <!-- ============ HOME (behind) ============ -->
+  <div class="home">
+    <div class="home-head">
+      <div class="greeting">
+        <h1>Good morning, An</h1>
+        <div class="role-line">
+          <span class="chip"><span class="dot"></span> Portfolio (All games)</span>
+          <span>Your Home is tailored to your role — FP&amp;A Analyst</span>
+        </div>
+      </div>
+      <button class="btn active-state">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M12 15a3 3 0 100-6 3 3 0 000 6z" stroke="currentColor" stroke-width="1.8"/><path d="M19 12a7 7 0 00-.1-1l2-1.5-2-3.4-2.3 1a7 7 0 00-1.7-1L14.5 3h-5l-.4 2.6a7 7 0 00-1.7 1l-2.3-1-2 3.4 2 1.5a7 7 0 000 2l-2 1.5 2 3.4 2.3-1a7 7 0 001.7 1l.4 2.6h5l.4-2.6a7 7 0 001.7-1l2.3 1 2-3.4-2-1.5c.07-.33.1-.66.1-1z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        Customize
+      </button>
+    </div>
+
+    <div class="grid">
+      <!-- Portfolio metrics -->
+      <div class="wcard" data-block="portfolio" style="grid-column:span 8;">
+        <div class="wcard-head">
+          <span class="wi">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="3" width="8" height="5" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="10" width="8" height="11" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="13" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.8"/></svg>
+          </span>
+          <h3>Portfolio metrics</h3>
+          <span class="more">···</span>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi"><div class="lbl">Gross Booking</div><div class="val">$4.82M</div><div class="delta pos">▲ 6.4% WoW</div></div>
+          <div class="kpi"><div class="lbl">AOV</div><div class="val">$18.40</div><div class="delta pos">▲ 2.1%</div></div>
+          <div class="kpi"><div class="lbl">Paying Users</div><div class="val">262k</div><div class="delta neg">▼ 1.3%</div></div>
+          <div class="kpi"><div class="lbl">CVR%</div><div class="val">3.71%</div><div class="delta pos">▲ 0.2pt</div></div>
+        </div>
+        <div class="ph" style="height:132px; margin-top:12px;">Gross Booking by studio — stacked area</div>
+      </div>
+
+      <!-- Your interest -->
+      <div class="wcard" data-block="interest" style="grid-column:span 4;">
+        <div class="wcard-head">
+          <span class="wi">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M12 3l2.6 5.6 6.1.6-4.6 4 1.4 6-5.5-3.2L6 19.8l1.4-6-4.6-4 6.1-.6L12 3z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+          </span>
+          <h3>Your interest</h3>
+          <span class="more">···</span>
+        </div>
+        <div class="interest-list">
+          <div class="interest-item"><span class="mini-ic"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="14" rx="2" stroke="currentColor" stroke-width="1.8"/></svg></span> Q3 Revenue Review <span class="tag">Pinned</span></div>
+          <div class="interest-item"><span class="mini-ic"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M4 19V5M4 19h16" stroke="currentColor" stroke-width="1.8"/></svg></span> Studio P&amp;L rollup <span class="tag">2h ago</span></div>
+          <div class="interest-item"><span class="mini-ic"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.8"/></svg></span> pLTV Playground <span class="tag">App</span></div>
+          <div class="interest-item"><span class="mini-ic"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="14" rx="2" stroke="currentColor" stroke-width="1.8"/></svg></span> Marketing spend vs GB <span class="tag">Yesterday</span></div>
+        </div>
+      </div>
+
+      <!-- Games leaderboard -->
+      <div class="wcard" data-block="leaderboard" style="grid-column:span 7;">
+        <div class="wcard-head">
+          <span class="wi">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M7 20V10M12 20V4M17 20v-7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </span>
+          <h3>Games leaderboard</h3>
+          <span class="more">···</span>
+        </div>
+        <table class="lead-table">
+          <thead><tr><th>#</th><th>Game</th><th>Gross Booking</th><th>Share</th><th style="width:110px;"></th></tr></thead>
+          <tbody>
+            <tr><td><span class="rank">1</span></td><td>Roblox Vietnam</td><td>$1.94M</td><td>40%</td><td><div class="bar" style="width:100%;"></div></td></tr>
+            <tr><td><span class="rank">2</span></td><td>Võ Lâm Truyền Kỳ</td><td>$1.12M</td><td>23%</td><td><div class="bar" style="width:58%;"></div></td></tr>
+            <tr><td><span class="rank">3</span></td><td>Dead Target</td><td>$0.86M</td><td>18%</td><td><div class="bar" style="width:44%;"></div></td></tr>
+            <tr><td><span class="rank">4</span></td><td>PUBG Mobile VN</td><td>$0.53M</td><td>11%</td><td><div class="bar" style="width:27%;"></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- AI summary -->
+      <div class="wcard ai-card" data-block="ai" style="grid-column:span 5;">
+        <div class="wcard-head">
+          <span class="wi">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M12 3l1.5 4.5L18 9l-4.5 1.5L12 15l-1.5-4.5L6 9l4.5-1.5L12 3z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8L18 15z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+          </span>
+          <h3>AI summary</h3>
+          <span class="more">···</span>
+        </div>
+        <div class="ai-body">
+          Portfolio Gross Booking is <b>up 6.4% WoW</b>, led by <b>Roblox Vietnam</b> (+$118k) after the summer event. <b>Paying Users dipped 1.3%</b> — concentrated in Dead Target's Android cohort. Worth a look before the FP&amp;A close.
+        </div>
+      </div>
+
+      <!-- GDS Workspace -->
+      <div class="wcard" data-block="gds" style="grid-column:span 12;">
+        <div class="wcard-head">
+          <span class="wi">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M3 21V8l9-5 9 5v13" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 21v-6h6v6" stroke="currentColor" stroke-width="1.8"/></svg>
+          </span>
+          <h3>GDS Workspace</h3>
+          <span class="more">···</span>
+        </div>
+        <div class="gds-grid" style="grid-template-columns:repeat(4,1fr);">
+          <div class="gds-tile"><div class="t">Cross-studio Revenue</div><div class="s">Official · updated daily</div></div>
+          <div class="gds-tile"><div class="t">Retention Benchmarks</div><div class="s">D1 / D7 / D30 by genre</div></div>
+          <div class="gds-tile"><div class="t">UA Efficiency</div><div class="s">CAC vs pLTV trend</div></div>
+          <div class="gds-tile"><div class="t">Live Ops Calendar</div><div class="s">Events across studios</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ SCRIM ============ -->
+  <div class="scrim"></div>
+
+  <!-- ============ PANEL ============ -->
+  <aside class="panel">
+    <div class="panel-head">
+      <div class="panel-title-row">
+        <h2>Customize your Home</h2>
+        <button class="close-x" title="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="role-note">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" style="color:var(--orange); flex:0 0 auto;"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M12 8v.01M11 12h1v4h1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Based on your role: <span class="badge">FP&amp;A Analyst</span></span>
+        <a class="reset-link" id="resetLink">Reset to role default</a>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="section-label">
+        On your Home <span class="count" id="onCount">5 shown</span>
+      </div>
+      <div class="hint">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M8 6h8M8 12h8M8 18h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        Drag to reorder · toggle to show or hide
+      </div>
+
+      <div id="blockList">
+        <!-- Portfolio metrics -->
+        <div class="blk on" data-block="portfolio">
+          <span class="grip"><span class="col"><span class="d"></span><span class="d"></span></span><span class="col"><span class="d"></span><span class="d"></span></span><span class="col"><span class="d"></span><span class="d"></span></span></span>
+          <span class="blk-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="3" width="8" height="5" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="10" width="8" height="11" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="13" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.8"/></svg></span>
+          <span class="blk-txt"><span class="n">Portfolio metrics <span class="rec-tag">Recommended</span></span><span class="d2">All-games totals + Gross Booking by studio</span></span>
+          <span class="toggle on" role="switch"></span>
+        </div>
+
+        <!-- Games leaderboard -->
+        <div class="blk on" data-block="leaderboard">
+          <span class="grip"><span class="col"><span class="d"></span><span class="d"></span></span><span class="col"><span class="d"></span><span class="d"></span></span><span class="col"><span class="d"></span><span class="d"></span></span></span>
+          <span class="blk-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M7 20V10M12 20V4M17 20v-7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+          <span class="blk-txt"><span class="n">Games leaderboard</span><span class="d2">Ranked table of games by revenue</span></span>
+          <span class="toggle on" role="switch"></span>
+        </div>
+
+        <!-- DRAG GAP placeholder (where the dragged row would drop) -->
+        <div class="drag-gap">Drop here</div>
+
+        <!-- Your interest — shown MID-DRAG -->
+        <div class="blk on dragging" data-block="interest">
+          <span class="grip"><span class="col"><span class="d"></span><span class="d"></span></span><span class="col"><span class="d"></span><span class="d"></span></span><span class="col"><span class="d"></span><span class="d"></span></span></span>
+          <span class="blk-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 3l2.6 5.6 6.1.6-4.6 4 1.4 6-5.5-3.2L6 19.8l1.4-6-4.6-4 6.1-.6L12 3z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></span>
+          <span class="blk-txt"><span class="n">Your interest</span><span class="d2">Recent views + pinned dashboards + favourite apps</span></span>
+          <span class="toggle on" role="switch"></span>
+        </div>
+
+        <!-- AI summary -->
+        <div class="blk on" data-block="ai">
+          <span class="grip"><span class="col"><span class="d"></span><span class="d"></span></span><span class="col"><span class="d"></span><span class="d"></span></span><span class="col"><span class="d"></span><span class="d"></span></span></span>
+          <span class="blk-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 3l1.5 4.5L18 9l-4.5 1.5L12 15l-1.5-4.5L6 9l4.5-1.5L12 3z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></span>
+          <span class="blk-txt"><span class="n">AI summary</span><span class="d2">Daily AI insight card</span></span>
+          <span class="toggle on" role="switch"></span>
+        </div>
+
+        <!-- GDS Workspace -->
+        <div class="blk on" data-block="gds">
+          <span class="grip"><span class="col"><span class="d"></span><span class="d"></span></span><span class="col"><span class="d"></span><span class="d"></span></span><span class="col"><span class="d"></span><span class="d"></span></span></span>
+          <span class="blk-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M3 21V8l9-5 9 5v13" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 21v-6h6v6" stroke="currentColor" stroke-width="1.8"/></svg></span>
+          <span class="blk-txt"><span class="n">GDS Workspace</span><span class="d2">Official cross-studio dashboards + trends</span></span>
+          <span class="toggle on" role="switch"></span>
+        </div>
+
+        <!-- Your games — OFF -->
+        <div class="blk off" data-block="yourgames">
+          <span class="grip"><span class="col"><span class="d"></span><span class="d"></span></span><span class="col"><span class="d"></span><span class="d"></span></span><span class="col"><span class="d"></span><span class="d"></span></span></span>
+          <span class="blk-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="2" y="7" width="20" height="10" rx="5" stroke="currentColor" stroke-width="1.8"/><path d="M7 11v2M6 12h2M15 12h.01M18 12h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+          <span class="blk-txt"><span class="n">Your games</span><span class="d2">The games you can access (cards)</span></span>
+          <span class="toggle" role="switch"></span>
+        </div>
+
+        <!-- Blog — OFF -->
+        <div class="blk off" data-block="blog">
+          <span class="grip"><span class="col"><span class="d"></span><span class="d"></span></span><span class="col"><span class="d"></span><span class="d"></span></span><span class="col"><span class="d"></span><span class="d"></span></span></span>
+          <span class="blk-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M8 9h8M8 13h8M8 17h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+          <span class="blk-txt"><span class="n">Blog</span><span class="d2">Product news &amp; releases</span></span>
+          <span class="toggle" role="switch"></span>
+        </div>
+      </div>
+
+      <!-- ADD BLOCK -->
+      <div class="add-head open" id="addHead">
+        <span class="plus"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+        <span>
+          <div class="t">Add block</div>
+          <div class="s">5 more blocks available from the library</div>
+        </span>
+        <span class="caret"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      </div>
+
+      <div class="add-list" id="addList">
+        <div class="add-row">
+          <span class="blk-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M4 18l5-6 4 3 6-8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="blk-txt"><span class="n">Cross-game watchlist <span class="rec-tag">Recommended</span></span><span class="d2">One metric compared across games</span></span>
+          <button class="add-btn"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg> Add</button>
+        </div>
+        <div class="add-row">
+          <span class="blk-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/></svg></span>
+          <span class="blk-txt"><span class="n">Data apps <span class="rec-tag">Recommended</span></span><span class="d2">Pinned playgrounds &amp; tools (Cube, pLTV…)</span></span>
+          <button class="add-btn"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg> Add</button>
+        </div>
+        <div class="add-row">
+          <span class="blk-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M4 19V5M4 19h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M8 15l3-4 3 2 4-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="blk-txt"><span class="n">Key metrics</span><span class="d2">A single game's KPIs (Gross Booking, AOV, PU, CVR%)</span></span>
+          <button class="add-btn"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg> Add</button>
+        </div>
+        <div class="add-row">
+          <span class="blk-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M15 9l-2 4-4 2 2-4 4-2z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></span>
+          <span class="blk-txt"><span class="n">Explore by data type</span><span class="d2">Dashboards / Metrics / Datasets / Games / Wiki tiles</span></span>
+          <button class="add-btn"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg> Add</button>
+        </div>
+        <div class="add-row">
+          <span class="blk-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M4 5a2 2 0 012-2h12v18H6a2 2 0 01-2-2V5z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 7h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+          <span class="blk-txt"><span class="n">Data Wiki</span><span class="d2">Guidelines &amp; metric definitions</span></span>
+          <button class="add-btn"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg> Add</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-foot">
+      <button class="btn" style="flex:0 0 auto;">Cancel</button>
+      <button class="btn primary">Save changes</button>
+    </div>
+  </aside>
+
+</div>
+
+<script>
+  // --- Toggle blocks on/off + reflect on the Home behind ---
+  var onCount = document.getElementById('onCount');
+  function refreshCount(){
+    var n = document.querySelectorAll('#blockList .blk.on').length;
+    onCount.textContent = n + ' shown';
+  }
+  document.querySelectorAll('#blockList .toggle').forEach(function(t){
+    t.addEventListener('click', function(){
+      var blk = t.closest('.blk');
+      var on = t.classList.toggle('on');
+      blk.classList.toggle('on', on);
+      blk.classList.toggle('off', !on);
+      var key = blk.getAttribute('data-block');
+      var card = document.querySelector('.home .wcard[data-block="'+key+'"]');
+      if(card){ card.classList.toggle('off', !on); }
+      refreshCount();
+    });
+  });
+
+  // --- Add block collapse ---
+  var addHead = document.getElementById('addHead');
+  var addList = document.getElementById('addList');
+  addHead.addEventListener('click', function(){
+    var open = addHead.classList.toggle('open');
+    addList.style.display = open ? 'block' : 'none';
+  });
+
+  // --- Add buttons ---
+  document.querySelectorAll('.add-btn').forEach(function(b){
+    b.addEventListener('click', function(){
+      if(b.classList.contains('added')) return;
+      b.classList.add('added');
+      b.innerHTML = '&#10003; Added';
+    });
+  });
+
+  // --- Reset link (visual feedback) ---
+  document.getElementById('resetLink').addEventListener('click', function(){
+    this.textContent = 'Reset ✓';
+    var self = this;
+    setTimeout(function(){ self.textContent = 'Reset to role default'; }, 1400);
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analytics Home — Variants</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* ===== IUAI / Nexus (Ant Design) design tokens ===== */
+  :root{
+    --primary:#F05A22; --primaryHover:#F3743F; --primaryActive:#D8410F; --primaryBg:#FDEAE3;
+    --text:rgba(0,0,0,.88); --text2:rgba(0,0,0,.65); --text3:rgba(0,0,0,.45);
+    --border:#d9d9d9; --border2:#f0f0f0; --bg:#f5f5f5; --card:#fff;
+    --success:#52c41a; --warning:#faad14; --error:#ff4d4f; --link:#F05A22;
+    --r-sm:6px; --r:8px; --shadow:0 1px 2px rgba(0,0,0,.03);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Inter',-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);font-size:14px}
+  h1,h2,h3,h4{margin:0}
+  .wrap{max-width:1320px;margin:0 auto;padding:18px 24px 60px}
+
+  /* variant switcher */
+  .vbar{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border2);display:flex;align-items:center;gap:14px;padding:10px 24px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+  .vbar .logo{width:30px;height:30px;border-radius:8px;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+  .vbar b{font-size:15px}
+  .vbar .seg{margin-left:auto;display:inline-flex;background:#f5f5f5;border-radius:9px;padding:3px;gap:3px}
+  .vseg{border:0;background:transparent;font:inherit;font-size:13px;font-weight:600;color:var(--text2);padding:6px 16px;border-radius:7px;cursor:pointer}
+  .vseg.on{background:#fff;color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+  .vnote{font-size:12px;color:var(--text3)}
+
+  .variant{display:none}
+  .variant.on{display:block}
+
+  /* shared bits */
+  .card{background:var(--card);border:1px solid var(--border2);border-radius:var(--r);box-shadow:var(--shadow)}
+  .sec-h{display:flex;align-items:center;gap:10px;margin:22px 2px 12px}
+  .sec-h .bar{width:4px;height:18px;border-radius:3px;background:var(--primary)}
+  .sec-h h2{font-size:16px;font-weight:700}
+  .sec-h small{color:var(--text3);font-size:12.5px}
+  .muted{color:var(--text2)} .muted3{color:var(--text3)}
+
+  /* compact greeting + search */
+  .topbar{display:flex;align-items:center;gap:18px;background:linear-gradient(100deg,#fff 40%,var(--primaryBg));border:1px solid var(--border2);border-radius:var(--r);padding:14px 18px}
+  .topbar .greet{font-size:16px;font-weight:700;white-space:nowrap}
+  .topbar .greet .sun{color:var(--primary)}
+  .search{flex:1;position:relative;min-width:0}
+  .search input{width:100%;height:40px;border:1px solid var(--border);border-radius:var(--r-sm);padding:0 40px 0 14px;font:inherit;font-size:14px;outline:none;background:#fff}
+  .search input:focus{border-color:var(--primary);box-shadow:0 0 0 2px rgba(240,90,34,.12)}
+  .search .ic{position:absolute;right:13px;top:11px;color:var(--text3)}
+  .chips{display:flex;gap:7px;flex-wrap:wrap}
+  .chip{font-size:12px;border:1px solid var(--border);background:#fff;border-radius:20px;padding:5px 11px;color:var(--text2);cursor:pointer;white-space:nowrap}
+  .chip:hover{border-color:var(--primary);color:var(--primary)}
+
+  /* KPI */
+  .kpi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+  .kpi{border:1px solid var(--border2);border-radius:var(--r);padding:12px 13px;background:#fff}
+  .kpi .lbl{font-size:11.5px;color:var(--text3);text-transform:uppercase;letter-spacing:.03em;font-weight:600}
+  .kpi .val{font-size:22px;font-weight:700;margin:3px 0 2px}
+  .kpi .chg{font-size:12px;font-weight:600}
+  .up{color:var(--success)} .down{color:var(--error)} .flat{color:var(--text3)}
+  .gtabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+  .gtab{display:flex;align-items:center;gap:7px;border:1px solid var(--border);background:#fff;border-radius:20px;padding:5px 12px 5px 6px;font-size:13px;font-weight:600;color:var(--text2);cursor:pointer}
+  .gtab img{width:22px;height:22px;border-radius:6px;object-fit:cover;background:#eee}
+  .gtab.on{border-color:var(--primary);color:var(--primary);background:var(--primaryBg)}
+
+  /* AI summary */
+  .ai{padding:16px 16px 6px}
+  .ai-h{display:flex;align-items:center;gap:9px;margin-bottom:4px}
+  .ai-av{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--primary),#7c3aed);color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px}
+  .ai-h b{font-size:14.5px}
+  .ai-h small{display:block;color:var(--text3);font-size:11.5px}
+  .ai-item{display:flex;gap:10px;padding:11px 2px;border-top:1px dashed var(--border2)}
+  .ai-dot{width:8px;height:8px;border-radius:50%;margin-top:5px;flex-shrink:0}
+  .d-warn{background:var(--warning)} .d-err{background:var(--error)} .d-ok{background:var(--success)} .d-info{background:#1677ff}
+  .ai-item b{font-size:13px}
+  .ai-item p{margin:2px 0 0;font-size:12.5px;color:var(--text2);line-height:1.45}
+  .ai-foot{padding:11px 0 14px;border-top:1px dashed var(--border2);margin-top:2px}
+  .btn{height:34px;padding:0 14px;border:1px solid var(--border);border-radius:var(--r-sm);background:#fff;font:inherit;font-size:13px;font-weight:600;color:var(--text);cursor:pointer}
+  .btn:hover{border-color:var(--primary);color:var(--primary)}
+  .btn.pri{background:var(--primary);border-color:var(--primary);color:#fff}
+  .btn.pri:hover{background:var(--primaryHover);color:#fff}
+  .badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px}
+  .b-ok{background:#f6ffed;color:#389e0d;border:1px solid #b7eb8f}
+  .b-warn{background:#fffbe6;color:#d48806;border:1px solid #ffe58f}
+  .b-err{background:#fff2f0;color:#cf1322;border:1px solid #ffccc7}
+
+  /* list rows (recent / favourites) */
+  .lrow{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:var(--r-sm);cursor:pointer}
+  .lrow:hover{background:#fafafa}
+  .lrow+.lrow{border-top:1px solid var(--border2)}
+  .lico{width:32px;height:32px;border-radius:8px;background:var(--primaryBg);color:var(--primary);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:15px}
+  .lrow .tx{flex:1;min-width:0}
+  .lrow .tx b{display:block;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lrow .tx small{font-size:12px;color:var(--text3)}
+  .lrow .meta{font-size:11.5px;color:var(--text3);white-space:nowrap}
+  .ctag{font-size:10px;font-weight:700;text-transform:uppercase;color:var(--text3)}
+
+  /* tiles / apps / games */
+  .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+  .tile{display:flex;align-items:center;gap:11px;padding:13px;border:1px solid var(--border2);border-radius:var(--r);background:#fff;cursor:pointer}
+  .tile:hover{border-color:var(--primary)}
+  .tile .ti{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+  .tile b{font-size:13.5px;display:block}
+  .tile small{font-size:11.5px;color:var(--text3)}
+  .tile .n{margin-left:auto;font-size:12px;font-weight:700;color:var(--text3);background:#f5f5f5;border-radius:12px;padding:2px 9px}
+  .games{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+  .game{display:flex;align-items:center;gap:11px;padding:11px;border:1px solid var(--border2);border-radius:var(--r);background:#fff;cursor:pointer}
+  .game:hover{border-color:var(--primary)}
+  .game img{width:42px;height:42px;border-radius:8px;object-fit:cover;background:#eee}
+  .game b{font-size:13.5px;display:block}
+  .game small{font-size:11.5px;color:var(--text3)}
+
+  .cols{display:grid;gap:16px}
+  .scrollx{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px}
+  .scrollx .gm{flex:0 0 240px}
+  .gm{border:1px solid var(--border2);border-radius:var(--r);background:#fff;padding:13px}
+  .gm-h{display:flex;align-items:center;gap:9px;margin-bottom:10px}
+  .gm-h img{width:26px;height:26px;border-radius:7px}
+  .gm-h b{font-size:13.5px}
+  .gm-row{display:flex;justify-content:space-between;font-size:12.5px;padding:4px 0}
+  .gm-row .k{color:var(--text3)} .gm-row .v{font-weight:600}
+  .aibanner{background:linear-gradient(110deg,#1f1f1f,#3a2418 60%,var(--primaryActive));color:#fff;border-radius:var(--r);padding:20px 22px}
+  .aibanner h3{font-size:17px;margin-bottom:4px;display:flex;align-items:center;gap:9px}
+  .aibanner .sub{opacity:.8;font-size:12.5px;margin-bottom:14px}
+  .aibanner .hl{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+  .aibanner .hlc{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:11px 13px}
+  .aibanner .hlc .t{font-size:12px;opacity:.75}
+  .aibanner .hlc .d{font-size:13px;font-weight:600;margin-top:3px}
+</style>
+</head>
+<body>
+<div class="vbar">
+  <span class="logo">A</span><b>Analytics Home</b>
+  <span class="vnote">Design variants · IUAI/Nexus tokens (primary #F05A22)</span>
+  <div class="seg">
+    <button class="vseg on" data-v="A" onclick="setV('A')">A · Cockpit</button>
+    <button class="vseg" data-v="B" onclick="setV('B')">B · Main + rail</button>
+    <button class="vseg" data-v="C" onclick="setV('C')">C · AI-led</button>
+  </div>
+</div>
+
+<!-- ============ VARIANT A — Cockpit ============ -->
+<section class="variant on" id="vA"><div class="wrap">
+  <div id="A_top"></div>
+  <div class="cols" style="grid-template-columns:1.55fr 1fr;margin-top:16px">
+    <div class="card" style="padding:16px">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><span class="sec-h" style="margin:0"><span class="bar"></span></span><h2 style="font-size:16px">Key metrics</h2><span class="muted3" style="font-size:12px">· games you can access</span></div>
+      <div class="gtabs" id="A_gtabs"></div>
+      <div class="kpi-grid" id="A_kpi"></div>
+    </div>
+    <div class="card" id="A_ai"></div>
+  </div>
+  <div class="cols" style="grid-template-columns:1fr 1fr;margin-top:16px">
+    <div class="card" style="padding:8px"><div class="sec-h" style="margin:8px 8px 6px"><span class="bar"></span><h2>Recent views</h2></div><div id="A_recent"></div></div>
+    <div class="card" style="padding:8px"><div class="sec-h" style="margin:8px 8px 6px"><span class="bar"></span><h2>Favourite dashboards</h2></div><div id="A_fav"></div></div>
+  </div>
+  <div class="sec-h"><span class="bar"></span><h2>Your games</h2><small>· games you can access</small></div>
+  <div class="games" id="A_games"></div>
+  <div class="sec-h"><span class="bar"></span><h2>Explore by data type</h2></div>
+  <div class="tiles" id="A_explore"></div>
+  <div class="sec-h"><span class="bar"></span><h2>Data apps</h2></div>
+  <div class="tiles" id="A_apps"></div>
+</div></section>
+
+<!-- ============ VARIANT B — Main + right rail ============ -->
+<section class="variant" id="vB"><div class="wrap">
+  <div id="B_top"></div>
+  <div class="cols" style="grid-template-columns:1fr 330px;margin-top:16px">
+    <div>
+      <div class="card" id="B_ai" style="margin-bottom:16px"></div>
+      <div class="card" style="padding:16px">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><span class="bar" style="width:4px;height:18px;border-radius:3px;background:var(--primary)"></span><h2 style="font-size:16px">Key metrics</h2><span class="muted3" style="font-size:12px">· per game</span></div>
+        <div class="gtabs" id="B_gtabs"></div>
+        <div class="kpi-grid" id="B_kpi"></div>
+      </div>
+    </div>
+    <div>
+      <div class="card" style="padding:8px;margin-bottom:14px"><div class="sec-h" style="margin:8px 8px 6px"><span class="bar"></span><h2>Recent views</h2></div><div id="B_recent"></div></div>
+      <div class="card" style="padding:8px;margin-bottom:14px"><div class="sec-h" style="margin:8px 8px 6px"><span class="bar"></span><h2>Favourites</h2></div><div id="B_fav"></div></div>
+      <div class="card" style="padding:8px"><div class="sec-h" style="margin:8px 8px 6px"><span class="bar"></span><h2>Quick actions</h2></div><div id="B_quick"></div></div>
+    </div>
+  </div>
+  <div class="sec-h"><span class="bar"></span><h2>Your games</h2></div>
+  <div class="games" id="B_games"></div>
+  <div class="sec-h"><span class="bar"></span><h2>Explore · Data Wiki · Apps</h2></div>
+  <div class="tiles" id="B_explore"></div>
+</div></section>
+
+<!-- ============ VARIANT C — AI-led ============ -->
+<section class="variant" id="vC"><div class="wrap">
+  <div id="C_top"></div>
+  <div id="C_ai" style="margin-top:16px"></div>
+  <div class="sec-h"><span class="bar"></span><h2>Key metrics by game</h2><small>· scroll →</small></div>
+  <div class="scrollx" id="C_metrics"></div>
+  <div class="cols" style="grid-template-columns:1fr 1fr;margin-top:6px">
+    <div class="card" style="padding:8px"><div class="sec-h" style="margin:8px 8px 6px"><span class="bar"></span><h2>Recent views</h2></div><div id="C_recent"></div></div>
+    <div class="card" style="padding:8px"><div class="sec-h" style="margin:8px 8px 6px"><span class="bar"></span><h2>Favourite dashboards</h2></div><div id="C_fav"></div></div>
+  </div>
+  <div class="sec-h"><span class="bar"></span><h2>Explore by data type</h2></div>
+  <div class="tiles" id="C_explore"></div>
+  <div class="sec-h"><span class="bar"></span><h2>Your games</h2></div>
+  <div class="games" id="C_games"></div>
+</div></section>
+
+<script>
+/* ===== mock data (games the user can access) ===== */
+var GAMES=[
+  {n:'Nghich Thuy Han',s:'Game Studio Dreamers',img:'assets/logos/games/nth.jpg'},
+  {n:'Lineage 2 Mobile',s:'NC Soft & VNGG',img:'assets/logos/games/l2m.jpg'},
+  {n:'JX1 Castle Siege',s:'Game Studio 1',img:'assets/logos/games/jx1.jpg'},
+  {n:'Dau La Mini',s:'Fast Game Studio',img:'assets/logos/games/dlm.jpg'},
+  {n:'Kiem The Origin',s:'Game Studio 1',img:'assets/logos/games/kto.jpg'},
+  {n:'Vo Lam Truyen Ky',s:'VNGGames',img:'assets/logos/games/vltk.jpg'}
+];
+var KPIS={
+ 'Nghich Thuy Han':[['DAU','803K','+13.1%','up'],['Revenue','5.75B','-16.8%','down'],['NRU','187K','-26.7%','down'],['D7 Ret','31.4%','+2.1%','up'],['ARPPU','387K','-22.6%','down'],['Crash-free','99.6%','+0.1pt','up']],
+ 'Lineage 2 Mobile':[['DAU','120K','+4.0%','up'],['Revenue','2.10B','+5.2%','up'],['NRU','24.9K','+12%','up'],['D7 Ret','34%','+1pt','up'],['ARPPU','580K','+5%','up'],['Crash-free','99.0%','-0.2pt','down']],
+ 'JX1 Castle Siege':[['DAU','31K','-1.2%','down'],['Revenue','0.92B','-4.0%','down'],['NRU','6.2K','-9%','down'],['D7 Ret','31%','+2pt','up'],['ARPPU','287K','-4%','down'],['Crash-free','99.2%','0','flat']]
+};
+var AI_ITEMS=[
+  ['d-err','JX1 · pipeline delay','payment_log is 2h late vs the 06:00 cron — DAG <b>jx1_payment</b> retrying. Revenue figures may be partial.'],
+  ['d-warn','Gunny Origin · retention drop','D7 retention −5pt WoW (17%). Mostly new installs from the 6/28 UA burst churning early.'],
+  ['d-warn','NTH · revenue −16.8%','Daily revenue down vs prior period; concentrated in SEA pack. ARPPU −22.6%.'],
+  ['d-ok','L2M · healthy','DAU +4%, revenue +5.2%, crash-free 99.0%. No anomalies detected.'],
+  ['d-info','Logs','7 raw logs tracked · 3 passed · 2 missing (1 resolved) · 1 awaiting.']
+];
+var RECENT=[['DASHBOARD','My Game Overview','Builder','just now','📊'],['APP','Cube Playground','Data app','51m ago','🧊'],['GAME','Nghich Thuy Han','Game Studio Dreamers','36m ago','🎮'],['METRIC','D7 Retention','Explore','3h ago','▦']];
+var FAVS=[['KPI Overview — NTH','Nghich Thuy Han','★'],['Revenue Deep-dive','Lineage 2 Mobile','★'],['Retention Cohort','JX1 Castle Siege','★'],['Operation','GS1 workspace','★']];
+var EXPLORE=[['Dashboards','Visual reports','124','#FDEAE3','var(--primary)','📊'],['Metrics','Standard definitions','86','#ecfdf5','#52c41a','▦'],['Datasets / Tables','Raw data sources','340','#f5f3ff','#7c3aed','〈〉'],['Games','By game title','12 / 52','#fff7ed','#D8410F','🎮'],['Data Wiki','Docs & guidelines','30','#e6f4ff','#1677ff','📚']];
+var APPS=[['Cube Playground','Drag-and-drop query builder','🧊'],['pLTV Explorer','Predicted lifetime value','📈'],['S2S Tracker','Server-to-server events','⇄'],['SDK Inspector','SDK versions & login logs','〈〉'],['Semantic Layer','Standard metric definitions','▤'],['MCP Tools','500+ data connectors','🔌']];
+
+function el(h){var d=document.createElement('div');d.innerHTML=h;return d.firstElementChild;}
+function topHTML(p){return '<div class="topbar">'+
+  '<div class="greet"><span class="sun">☀</span> Good morning, Vy</div>'+
+  '<div class="search"><input placeholder="Search dashboards, metrics, datasets, games — or ask a question…"><span class="ic">🔍</span></div>'+
+  '<button class="btn pri">✦ Ask AI</button></div>'+
+  '<div class="chips" style="margin-top:10px"><span class="muted3" style="font-size:12px;align-self:center">Suggested ·</span>'+
+  ['DAU last 7 days','Top games by revenue','D7 retention this month','Anomalies today'].map(function(c){return '<span class="chip">'+c+'</span>';}).join('')+'</div>';}
+
+function kpiHTML(list){return list.map(function(k){return '<div class="kpi"><div class="lbl">'+k[0]+'</div><div class="val">'+k[1]+'</div><div class="chg '+k[3]+'">'+(k[3]==='up'?'▲':k[3]==='down'?'▼':'—')+' '+k[2]+'</div></div>';}).join('');}
+function gtabsHTML(pfx){return GAMES.slice(0,3).map(function(g,i){return '<button class="gtab'+(i===0?' on':'')+'" onclick="pickGame(\''+pfx+'\',\''+g.n.replace(/'/g,"\\'")+'\',this)"><img src="'+g.img+'" onerror="this.style.display=\'none\'">'+g.n+'</button>';}).join('');}
+function pickGame(pfx,name,btn){document.querySelectorAll('#'+pfx+'_gtabs .gtab').forEach(function(b){b.classList.remove('on')});btn.classList.add('on');document.getElementById(pfx+'_kpi').innerHTML=kpiHTML(KPIS[name]||KPIS['Nghich Thuy Han']);}
+function aiHTML(){return '<div class="ai"><div class="ai-h"><span class="ai-av">✦</span><div><b>AI daily summary</b><small>Today · across your '+GAMES.length+' games · anomalies, logs & pipelines</small></div></div>'+
+  AI_ITEMS.map(function(a){return '<div class="ai-item"><span class="ai-dot '+a[0]+'"></span><div><b>'+a[1]+'</b><p>'+a[2]+'</p></div></div>';}).join('')+
+  '<div class="ai-foot"><button class="btn">Open Monitoring Hub</button> <button class="btn pri">Ask AI for details</button></div></div>';}
+function aiBannerHTML(){return '<div class="aibanner"><h3>✦ AI daily summary <span class="badge b-warn" style="font-weight:700">2 issues</span></h3>'+
+  '<div class="sub">Today · across your '+GAMES.length+' authorized games — anomalies, logs & pipeline health</div>'+
+  '<div class="hl">'+AI_ITEMS.slice(0,4).map(function(a){var b=a[0]==='d-err'?'b-err':a[0]==='d-warn'?'b-warn':'b-ok';return '<div class="hlc"><div class="t">'+a[1]+'</div><div class="d">'+a[2].replace(/<[^>]+>/g,'')+'</div></div>';}).join('')+'</div></div>';}
+function recentHTML(){return RECENT.map(function(r){return '<div class="lrow"><span class="lico">'+r[4]+'</span><div class="tx"><span class="ctag">'+r[0]+'</span><b>'+r[1]+'</b><small>'+r[2]+'</small></div><span class="meta">'+r[3]+'</span></div>';}).join('');}
+function favHTML(){return FAVS.map(function(r){return '<div class="lrow"><span class="lico" style="background:#fffbe6;color:#d48806">★</span><div class="tx"><b>'+r[0]+'</b><small>'+r[1]+'</small></div><span class="meta">Open →</span></div>';}).join('');}
+function quickHTML(){return ['+ Create new dashboard','✦ Ask AI about your data','▦ Browse metrics catalog','📤 Export report'].map(function(q){return '<div class="lrow"><span class="lico">'+q[0]+'</span><div class="tx"><b>'+q.slice(2)+'</b></div></div>';}).join('');}
+function exploreHTML(){return EXPLORE.map(function(e){return '<div class="tile"><span class="ti" style="background:'+e[3]+';color:'+e[4]+'">'+e[5]+'</span><div><b>'+e[0]+'</b><small>'+e[1]+'</small></div><span class="n">'+e[2]+'</span></div>';}).join('');}
+function appsHTML(){return APPS.map(function(a){return '<div class="tile"><span class="ti" style="background:#f5f5f5">'+a[2]+'</span><div><b>'+a[0]+'</b><small>'+a[1]+'</small></div></div>';}).join('');}
+function gamesHTML(){return GAMES.map(function(g){return '<div class="game"><img src="'+g.img+'" onerror="this.style.background=\'#eee\'"><div><b>'+g.n+'</b><small>'+g.s+'</small></div></div>';}).join('');}
+function metricStripHTML(){return Object.keys(KPIS).map(function(name){var g=GAMES.find(function(x){return x.n===name})||{};var rows=KPIS[name].slice(0,4);return '<div class="gm"><div class="gm-h"><img src="'+(g.img||'')+'" onerror="this.style.display=\'none\'"><b>'+name+'</b></div>'+rows.map(function(k){return '<div class="gm-row"><span class="k">'+k[0]+'</span><span class="v '+k[3]+'">'+k[1]+' <small>'+k[2]+'</small></span></div>';}).join('')+'</div>';}).join('');}
+
+function render(){
+  ['A','B','C'].forEach(function(p){var t=document.getElementById(p+'_top'); if(t)t.innerHTML=topHTML(p);});
+  // A
+  document.getElementById('A_gtabs').innerHTML=gtabsHTML('A');
+  document.getElementById('A_kpi').innerHTML=kpiHTML(KPIS['Nghich Thuy Han']);
+  document.getElementById('A_ai').innerHTML=aiHTML();
+  document.getElementById('A_recent').innerHTML=recentHTML();
+  document.getElementById('A_fav').innerHTML=favHTML();
+  document.getElementById('A_games').innerHTML=gamesHTML();
+  document.getElementById('A_explore').innerHTML=exploreHTML();
+  document.getElementById('A_apps').innerHTML=appsHTML();
+  // B
+  document.getElementById('B_ai').innerHTML=aiHTML();
+  document.getElementById('B_gtabs').innerHTML=gtabsHTML('B');
+  document.getElementById('B_kpi').innerHTML=kpiHTML(KPIS['Nghich Thuy Han']);
+  document.getElementById('B_recent').innerHTML=recentHTML();
+  document.getElementById('B_fav').innerHTML=favHTML();
+  document.getElementById('B_quick').innerHTML=quickHTML();
+  document.getElementById('B_games').innerHTML=gamesHTML();
+  document.getElementById('B_explore').innerHTML=exploreHTML()+appsHTML();
+  // C
+  document.getElementById('C_ai').innerHTML=aiBannerHTML();
+  document.getElementById('C_metrics').innerHTML=metricStripHTML();
+  document.getElementById('C_recent').innerHTML=recentHTML();
+  document.getElementById('C_fav').innerHTML=favHTML();
+  document.getElementById('C_explore').innerHTML=exploreHTML();
+  document.getElementById('C_games').innerHTML=gamesHTML();
+}
+function setV(v){document.querySelectorAll('.variant').forEach(function(s){s.classList.remove('on')});document.getElementById('v'+v).classList.add('on');document.querySelectorAll('.vseg').forEach(function(b){b.classList.toggle('on',b.dataset.v===v)});window.scrollTo(0,0);}
+render();
+</script>
+</body>
+</html>

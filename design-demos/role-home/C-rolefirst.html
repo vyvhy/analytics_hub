@@ -1,0 +1,621 @@
+<!doctype html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Analytics Zone — Role-first Home (Option C)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --primary:#F05A22; --primaryHover:#F3743F; --primaryPressed:#D8410F; --tint:#FDEAE3;
+  --ink:#1f1f1f; --muted:#595959; --muted2:#8a8f98;
+  --border:#d9d9d9; --border2:#f0f0f0;
+  --bg:#f5f5f5; --card:#ffffff; --pos:#52c41a; --neg:#ff4d4f;
+  --r:8px; --rsm:6px; --sh:0 1px 2px rgba(16,24,40,.05);
+  --sh2:0 4px 16px rgba(16,24,40,.08);
+  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{font-family:'Inter',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+.app{display:flex;min-height:100vh}
+svg{display:block}
+.num{font-variant-numeric:tabular-nums}
+
+/* ---------- Sidebar ---------- */
+.sidebar{width:230px;flex-shrink:0;background:#fff;border-right:1px solid var(--border);display:flex;flex-direction:column;padding:14px 12px;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:10px;padding:6px 8px 16px}
+.brand .mark{width:30px;height:30px;border-radius:8px;background:var(--primary);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:16px}
+.brand b{font-size:17px;font-weight:700}
+.navcap{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted2);padding:14px 10px 6px}
+.navi{display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:8px;color:var(--muted);font-weight:500;cursor:pointer;border:none;background:none;width:100%;text-align:left;font-size:14px;font-family:inherit}
+.navi svg{width:18px;height:18px;flex-shrink:0}
+.navi:hover{background:#f5f5f5;color:var(--ink)}
+.navi.active{background:var(--tint);color:var(--primary);font-weight:600}
+.navi .qdot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.grow{flex:1}
+.mechip{display:flex;align-items:center;gap:10px;padding:9px;border-radius:8px;background:#f5f5f5;border:1px solid var(--border);margin-top:8px}
+.mechip .av{width:32px;height:32px;border-radius:50%;background:var(--primary);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.mechip b{font-size:13px;display:block}
+.mechip small{color:var(--muted);font-size:11.5px;display:block;line-height:1.35}
+
+/* ---------- Main ---------- */
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{position:sticky;top:0;z-index:9;display:flex;align-items:center;gap:16px;background:#fff;border-bottom:1px solid var(--border);padding:11px 24px}
+.greet{font-size:15px;font-weight:700;white-space:nowrap}
+.greet span{color:var(--muted);font-weight:500;font-size:13px;display:block;margin-top:1px}
+.search{flex:1;max-width:560px;display:flex;align-items:center;gap:9px;height:38px;padding:0 14px;border:1px solid var(--border);border-radius:9px;background:#fafafa;color:var(--muted2)}
+.search svg{width:16px;height:16px;flex-shrink:0}
+.search input{border:0;background:none;outline:none;font:inherit;font-size:13px;color:var(--ink);width:100%}
+.tb-r{display:flex;align-items:center;gap:10px;margin-left:auto}
+.askai{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 15px;border-radius:9px;background:var(--primary);color:#fff;border:none;font:inherit;font-weight:600;font-size:13px;cursor:pointer}
+.askai svg{width:15px;height:15px}
+.iconbtn{width:38px;height:38px;border:1px solid var(--border);border-radius:9px;background:#fff;display:inline-flex;align-items:center;justify-content:center;color:var(--muted);cursor:pointer;position:relative}
+.iconbtn svg{width:18px;height:18px}
+.iconbtn .badge{position:absolute;top:-5px;right:-5px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--primary);color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid #fff}
+.avatar{width:38px;height:38px;border-radius:50%;background:var(--primary);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+.content{display:flex;gap:22px;padding:22px 24px 40px;align-items:flex-start}
+.col{flex:1;min-width:0;display:flex;flex-direction:column;gap:18px}
+.rail{width:300px;flex-shrink:0;display:flex;flex-direction:column;gap:16px}
+
+/* ---------- Role banner (context strip — signature) ---------- */
+.banner{position:relative;border-radius:12px;background:#fff;border:1px solid var(--border);box-shadow:var(--sh);overflow:hidden}
+.banner::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--primary)}
+.banner-in{display:flex;align-items:center;gap:16px;padding:16px 20px 16px 22px}
+.banner .rico{width:44px;height:44px;border-radius:10px;background:var(--tint);color:var(--primary);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.banner .rico svg{width:24px;height:24px}
+.banner .btitle{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--primary)}
+.banner .bsub{font-size:16px;font-weight:700;margin-top:2px}
+.banner .bchips{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
+.bchip{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:20px;background:#f5f5f5;border:1px solid var(--border2);font-size:12.5px;font-weight:600;color:var(--muted)}
+.bchip svg{width:13px;height:13px;color:var(--muted2)}
+.bchip.scope{background:var(--tint);border-color:#f7cbb8;color:var(--primaryPressed)}
+.bchip.selector{background:#fff;border-color:var(--border);color:var(--ink)}
+.bchip.selector .cv{color:var(--primary)}
+
+/* ---------- Section heads ---------- */
+.shead{display:flex;align-items:center;gap:10px;margin:2px 0 0}
+.shead h2{font-size:16px;font-weight:700;margin:0}
+.shead .sh-note{font-size:12.5px;color:var(--muted);font-weight:500}
+.shead .link{margin-left:auto;font-size:12.5px;font-weight:600;color:var(--primary);cursor:pointer;text-decoration:none}
+
+.card{background:#fff;border:1px solid var(--border);border-radius:12px;box-shadow:var(--sh)}
+
+/* ---------- HERO KPI band (the 120% signature) ---------- */
+.hero{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--border);background:#fff;box-shadow:var(--sh2)}
+.hero-top{display:flex;align-items:center;gap:12px;padding:15px 22px;border-bottom:1px solid var(--border2);background:linear-gradient(180deg,#fff,#fff)}
+.hero-top .htitle{font-size:15px;font-weight:700}
+.hero-top .hmeta{font-size:12.5px;color:var(--muted);font-weight:500}
+.hero-top .updated{margin-left:auto;font-size:12px;color:var(--muted2);display:inline-flex;align-items:center;gap:6px}
+.hero-top .updated::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--pos)}
+.kpiband{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;}
+.kpi{padding:20px 22px;border-right:1px solid var(--border2);position:relative}
+.kpi:last-child{border-right:0}
+.kpi.primary{background:linear-gradient(180deg,#fff7f3,#fff);}
+.kpi.primary::before{content:"";position:absolute;left:0;top:0;right:0;height:3px;background:var(--primary)}
+.kpi .kl{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.kpi .kv{font-size:32px;font-weight:800;letter-spacing:-.02em;line-height:1}
+.kpi.primary .kv{font-size:44px}
+.kpi .krow{display:flex;align-items:baseline;gap:10px;margin-top:9px;flex-wrap:wrap}
+.delta{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:700;padding:2px 8px;border-radius:20px}
+.delta svg{width:11px;height:11px}
+.delta.pos{color:#3f9c14;background:#eefbe6}
+.delta.neg{color:#d93a3c;background:#fdecec}
+.kpi .ksub{font-size:12px;color:var(--muted)}
+
+/* charts row under hero */
+.herocharts{display:grid;grid-template-columns:1fr 1.35fr;gap:16px}
+.chartcard{padding:16px 18px}
+.chartcard .ch-h{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.chartcard .ch-h b{font-size:13.5px;font-weight:700}
+.chartcard .ch-h .ch-sub{font-size:12px;color:var(--muted);margin-left:auto}
+.legend{display:flex;gap:16px;font-size:12px;color:var(--muted);margin-top:8px;flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+
+/* ---------- Games / miniapps tiles ---------- */
+.tiles{display:grid;gap:14px}
+.tiles.g2{grid-template-columns:repeat(2,1fr)}
+.tiles.g4{grid-template-columns:repeat(4,1fr)}
+.tile{padding:14px;display:flex;flex-direction:column;gap:12px;cursor:pointer;transition:.14s}
+.tile:hover{border-color:var(--primary);box-shadow:var(--sh2)}
+.thumb{height:96px;border-radius:8px;background:repeating-linear-gradient(135deg,#eef0f2,#eef0f2 10px,#e7e9ec 10px,#e7e9ec 20px);display:flex;align-items:center;justify-content:center;color:var(--muted2);font-size:11px;font-weight:600;border:1px solid var(--border2);text-align:center;padding:6px}
+.tile .tname{font-size:14px;font-weight:700}
+.tile .tstudio{font-size:12px;color:var(--muted);margin-top:1px}
+.tile .tstats{display:flex;gap:14px;margin-top:2px}
+.tile .tstat b{font-size:15px;font-weight:700;display:block}
+.tile .tstat small{font-size:11px;color:var(--muted2)}
+.tag{display:inline-block;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:5px;background:#f5f5f5;color:var(--muted);letter-spacing:.02em}
+
+/* ---------- Leaderboard (allgames signature) ---------- */
+.lb{overflow:hidden}
+.lb table{width:100%;border-collapse:collapse}
+.lb th{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted2);text-align:left;padding:11px 14px;border-bottom:1px solid var(--border);background:#fafafa}
+.lb th.r,.lb td.r{text-align:right}
+.lb td{padding:13px 14px;border-bottom:1px solid var(--border2);vertical-align:middle}
+.lb tr:last-child td{border-bottom:0}
+.lb tr:hover td{background:#fffaf7}
+.lb .rank{width:26px;height:26px;border-radius:7px;background:#f5f5f5;color:var(--muted);font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center}
+.lb tr:first-child .rank{background:var(--primary);color:#fff}
+.lb .gname{font-weight:700;font-size:14px}
+.lb .gstudio{font-size:12px;color:var(--muted)}
+.lb .gb{font-weight:700;font-family:var(--mono);font-size:14px}
+.lb .share-wrap{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.lb .sharebar{width:56px;height:6px;border-radius:4px;background:#f0f0f0;overflow:hidden}
+.lb .sharebar i{display:block;height:100%;background:var(--primary)}
+.lb .sh{font-family:var(--mono);font-size:13px;font-weight:600;min-width:44px;text-align:right}
+.dlt{font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;gap:3px}
+.dlt.pos{color:#3f9c14}.dlt.neg{color:#d93a3c}
+.dlt svg{width:10px;height:10px}
+
+/* ---------- Watchlist matrix (crossgame signature) ---------- */
+.watch{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.wcard{padding:15px 16px}
+.wcard .wl{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+.wcard .wv{font-size:26px;font-weight:800;margin:6px 0 2px;letter-spacing:-.01em}
+.wcard .wv small{font-size:13px;font-weight:600;color:var(--muted2)}
+.wcard .wnote{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.wcard .flag{font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:5px}
+.flag.bad{background:#fdecec;color:#d93a3c}
+.flag.good{background:#eefbe6;color:#3f9c14}
+.wbars{display:flex;gap:3px;align-items:flex-end;height:30px;margin-top:10px}
+.wbars i{flex:1;border-radius:2px 2px 0 0;background:#e7e9ec}
+.wbars i.hl{background:var(--primary)}
+
+/* ---------- lists (reports / dashboards) ---------- */
+.list{display:flex;flex-direction:column}
+.li{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--border2);cursor:pointer}
+.li:last-child{border-bottom:0}
+.li:hover{background:#fafafa}
+.li .lico{width:34px;height:34px;border-radius:8px;background:var(--tint);color:var(--primary);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.li .lico svg{width:17px;height:17px}
+.li b{font-size:13.5px;font-weight:600;display:block}
+.li small{font-size:12px;color:var(--muted)}
+.li .chev{margin-left:auto;color:var(--muted2)}
+.li .chev svg{width:15px;height:15px}
+
+/* ---------- Right rail ---------- */
+.rc{padding:16px}
+.rc h3{font-size:14px;font-weight:700;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+.rc h3 svg{width:16px;height:16px;color:var(--primary)}
+.ai-card{border:1px solid #f7cbb8;background:linear-gradient(180deg,#fff8f4,#fff);border-radius:12px;padding:16px;box-shadow:var(--sh)}
+.ai-card .ai-h{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--primaryPressed);margin-bottom:10px}
+.ai-card .ai-h svg{width:16px;height:16px}
+.ai-card p{margin:0 0 10px;font-size:13px;line-height:1.55;color:#3d3d3d}
+.ai-card p:last-of-type{margin-bottom:0}
+.ai-card b.hot{color:var(--neg)}
+.ai-card b.up{color:#3f9c14}
+.ai-more{margin-top:12px;font-size:12.5px;font-weight:600;color:var(--primary);cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.ai-more svg{width:13px;height:13px}
+.qa{display:flex;flex-direction:column;gap:8px}
+.qbtn{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:9px;background:#fff;font:inherit;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer;text-align:left;width:100%}
+.qbtn:hover{border-color:var(--primary);background:#fffaf7}
+.qbtn svg{width:16px;height:16px;color:var(--primary);flex-shrink:0}
+.qbtn .chev{margin-left:auto;color:var(--muted2)}
+
+/* ---------- explore-by-type (de-emphasized generic) ---------- */
+.explore{margin-top:4px}
+.expgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.exp{padding:14px 10px;border:1px solid var(--border);border-radius:10px;background:#fff;display:flex;flex-direction:column;gap:8px;align-items:flex-start;cursor:pointer;transition:.14s}
+.exp:hover{border-color:var(--primary);background:#fffaf7}
+.exp .eico{width:30px;height:30px;border-radius:8px;background:#f5f5f5;color:var(--muted);display:flex;align-items:center;justify-content:center}
+.exp:hover .eico{background:var(--tint);color:var(--primary)}
+.exp .eico svg{width:16px;height:16px}
+.exp b{font-size:12.5px;font-weight:600}
+.exp small{font-size:11px;color:var(--muted2)}
+
+/* floating pill */
+.fab{position:fixed;right:26px;bottom:26px;z-index:20;display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 18px;border-radius:24px;background:var(--primary);color:#fff;border:none;font:inherit;font-weight:700;font-size:14px;cursor:pointer;box-shadow:0 6px 20px rgba(240,90,34,.4)}
+.fab svg{width:18px;height:18px}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- ===== Sidebar (constant chrome) ===== -->
+  <aside class="sidebar">
+    <div class="brand"><div class="mark">A</div><b>Analytics Zone</b></div>
+    <button class="navi active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>Analytics Home</button>
+    <button class="navi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>My dashboards</button>
+    <button class="navi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M7 12h3M8.5 10.5v3"/><circle cx="16" cy="11" r="1"/><circle cx="18" cy="14" r="1"/></svg>Game Dashboard 2.0</button>
+    <button class="navi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M9 3v18M9 8h11"/></svg>My apps</button>
+    <div class="navcap">Quick access</div>
+    <button class="navi" id="qa1"><span class="qdot" style="background:#F05A22"></span><span id="qa1t">KPI Overview</span></button>
+    <button class="navi" id="qa2"><span class="qdot" style="background:#52c41a"></span><span id="qa2t">Revenue Deep-dive</span></button>
+    <div class="navcap">Settings</div>
+    <button class="navi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/></svg>Dashboard Settings</button>
+    <button class="navi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/></svg>Permission</button>
+    <button class="navi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1l2-1.5-2-3.4-2.3 1a7 7 0 0 0-1.7-1l-.3-2.5H9.4l-.3 2.5a7 7 0 0 0-1.7 1l-2.3-1-2 3.4 2 1.5a7 7 0 0 0 0 2l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 1.7 1l.3 2.5h5.2l.3-2.5a7 7 0 0 0 1.7-1l2.3 1 2-3.4-2-1.5c.06-.33.1-.66.1-1z"/></svg>Workspace Settings</button>
+    <div class="grow"></div>
+    <div class="mechip"><div class="av" id="meav">V</div><div><b id="mename">Vy Vo</b><small id="merole">Studio Analyst · Game Studio Dreamers</small></div></div>
+  </aside>
+
+  <!-- ===== Main ===== -->
+  <main class="main">
+    <header class="topbar">
+      <div class="greet">Good morning, <span id="topsub">Vy · Studio Analyst</span><span></span></div>
+      <div class="greet" style="display:none"></div>
+      <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3-3"/></svg><input placeholder="Search dashboards, metrics, datasets, games — or ask a question…"></div>
+      <div class="tb-r">
+        <button class="askai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6z"/><path d="M18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z"/></svg>Ask AI</button>
+        <button class="iconbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="badge">24</span></button>
+        <div class="avatar" id="topav">V</div>
+      </div>
+    </header>
+
+    <div class="content">
+      <div class="col" id="col"></div>
+      <div class="rail" id="rail"></div>
+    </div>
+  </main>
+</div>
+<button class="fab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6z"/></svg>Ask AI</button>
+
+<script>
+/* ---------- tiny svg helpers ---------- */
+const up='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="M6 11l6-6 6 6"/></svg>';
+const dn='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M6 13l6 6 6-6"/></svg>';
+const chev='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>';
+const ic={
+  study:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><rect x="7" y="11" width="3" height="6"/><rect x="12" y="7" width="3" height="10"/><rect x="17" y="13" width="3" height="4"/></svg>',
+  wallet:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M16 12h3"/><path d="M3 9h13a2 2 0 0 1 2 2"/></svg>',
+  shield:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/></svg>',
+  box:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M9 3v18M9 8h11"/></svg>',
+  dash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>',
+  doc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>',
+  users:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M17 8.5a3 3 0 0 1 0 5M17.5 20c0-2.4-1-4-2.5-5"/></svg>',
+  pulse:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2-6 4 12 2-6h6"/></svg>',
+  export:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M8 7l4-4 4 4"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>',
+  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>',
+  bell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>',
+  scope:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 2.5 15.3 0 18M12 3c-2.5 2.7-2.5 15.3 0 18"/></svg>',
+  team:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.9 3.1-6.5 7-6.5s7 2.6 7 6.5"/></svg>',
+  funnel:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg>',
+};
+function delta(dir,txt,tone){return '<span class="delta '+tone+'">'+(dir==='up'?up:dn)+txt+'</span>';}
+function dlt(dir,txt,tone){return '<span class="dlt '+tone+'">'+(dir==='up'?up:dn)+txt+'</span>';}
+
+/* ---------- KPI hero band ---------- */
+function heroBand(title,meta,kpis){
+  var cells=kpis.map(function(k){
+    return '<div class="kpi'+(k.primary?' primary':'')+'">'
+      +'<div class="kl">'+k.label+'</div>'
+      +'<div class="kv num">'+k.value+'</div>'
+      +'<div class="krow">'+delta(k.arrow,k.delta,k.tone)+(k.sub?'<span class="ksub">'+k.sub+'</span>':'')+'</div>'
+      +'</div>';
+  }).join('');
+  return '<section class="hero">'
+    +'<div class="hero-top"><div class="htitle">'+title+'</div><div class="hmeta">'+meta+'</div><div class="updated">Live · updated 4 min ago</div></div>'
+    +'<div class="kpiband">'+cells+'</div></section>';
+}
+
+/* ---------- charts ---------- */
+function donut(pctA,labA,colA,pctB,labB,colB,centerBig,centerSm){
+  var r=52,C=2*Math.PI*r,a=C*pctA/100,gap=2;
+  return '<svg width="140" height="140" viewBox="0 0 140 140">'
+    +'<circle cx="70" cy="70" r="'+r+'" fill="none" stroke="'+colB+'" stroke-width="18"/>'
+    +'<circle cx="70" cy="70" r="'+r+'" fill="none" stroke="'+colA+'" stroke-width="18" stroke-dasharray="'+(a-gap)+' '+(C-a+gap)+'" stroke-dashoffset="'+(C*0.25)+'" transform="rotate(-90 70 70)" stroke-linecap="round"/>'
+    +'<text x="70" y="66" text-anchor="middle" font-size="20" font-weight="800" fill="#1f1f1f">'+centerBig+'</text>'
+    +'<text x="70" y="84" text-anchor="middle" font-size="10.5" fill="#8a8f98">'+centerSm+'</text></svg>';
+}
+function groupedBars(data,max){ // data=[[this,prev],...] days Mon..Sun
+  var days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  var W=380,H=150,pad=22,bw=16,gap=6;
+  var step=(W-pad*2)/7;
+  var bars='';
+  data.forEach(function(d,i){
+    var x=pad+step*i+step/2;
+    var h1=(d[0]/max)*(H-38),h2=(d[1]/max)*(H-38);
+    bars+='<rect x="'+(x-bw-gap/2)+'" y="'+(H-24-h1)+'" width="'+bw+'" height="'+h1+'" rx="2.5" fill="#F05A22"/>';
+    bars+='<rect x="'+(x-gap/2)+'" y="'+(H-24-h2)+'" width="'+bw+'" height="'+h2+'" rx="2.5" fill="#f0d6cb"/>';
+    bars+='<text x="'+x+'" y="'+(H-8)+'" text-anchor="middle" font-size="10.5" fill="#8a8f98">'+days[i]+'</text>';
+  });
+  var grid='';for(var g=0;g<4;g++){var y=14+g*((H-38)/3);grid+='<line x1="'+pad+'" y1="'+y+'" x2="'+(W-6)+'" y2="'+y+'" stroke="#f0f0f0"/>';}
+  return '<svg width="100%" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet">'+grid+bars+'</svg>';
+}
+function vbars(items,max,unit){ // studios [{label,val,hl}]
+  var W=380,H=170,pad=26,base=H-30,plot=base-14;
+  var step=(W-pad*2)/items.length,bw=34;
+  var out='';
+  for(var g=0;g<4;g++){var y=14+g*(plot/3);out+='<line x1="'+pad+'" y1="'+y+'" x2="'+(W-6)+'" y2="'+y+'" stroke="#f0f0f0"/>';}
+  items.forEach(function(it,i){
+    var x=pad+step*i+step/2, h=(it.val/max)*plot;
+    out+='<rect x="'+(x-bw/2)+'" y="'+(base-h)+'" width="'+bw+'" height="'+h+'" rx="3" fill="'+(it.hl?'#F05A22':'#f0c9b9')+'"/>';
+    out+='<text x="'+x+'" y="'+(base-h-6)+'" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1f1f1f">'+it.val+unit+'</text>';
+    out+='<text x="'+x+'" y="'+(base+16)+'" text-anchor="middle" font-size="10.5" fill="#595959">'+it.label+'</text>';
+  });
+  return '<svg width="100%" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet">'+out+'</svg>';
+}
+function hbars(items,max,unit){ // horizontal bars [{label,val,hl}]
+  var W=380,rowH=30,pad=70,H=items.length*rowH+16;
+  var out='';
+  items.forEach(function(it,i){
+    var y=12+i*rowH, w=(it.val/max)*(W-pad-70);
+    out+='<text x="0" y="'+(y+11)+'" font-size="11.5" font-weight="600" fill="#595959">'+it.label+'</text>';
+    out+='<rect x="'+pad+'" y="'+y+'" width="'+(W-pad-70)+'" height="14" rx="7" fill="#f0f0f0"/>';
+    out+='<rect x="'+pad+'" y="'+y+'" width="'+w+'" height="14" rx="7" fill="'+(it.hl?'#F05A22':'#f0c9b9')+'"/>';
+    out+='<text x="'+(W-60)+'" y="'+(y+11)+'" font-size="11.5" font-weight="700" fill="#1f1f1f">'+it.val+unit+'</text>';
+  });
+  return '<svg width="100%" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet">'+out+'</svg>';
+}
+function lineWau(vals,max){
+  var W=380,H=150,pad=20,base=H-26,plot=base-16;
+  var step=(W-pad*2)/(vals.length-1);
+  var pts=vals.map(function(v,i){return (pad+step*i)+','+(base-(v/max)*plot);});
+  var days=['W1','W2','W3','W4','W5','W6','W7'];
+  var grid='';for(var g=0;g<4;g++){var y=14+g*(plot/3);grid+='<line x1="'+pad+'" y1="'+y+'" x2="'+(W-6)+'" y2="'+y+'" stroke="#f0f0f0"/>';}
+  var area=pts.join(' ')+' '+(pad+step*(vals.length-1))+','+base+' '+pad+','+base;
+  var dots=vals.map(function(v,i){return '<circle cx="'+(pad+step*i)+'" cy="'+(base-(v/max)*plot)+'" r="3" fill="#F05A22"/>';}).join('');
+  var labs=days.map(function(d,i){return '<text x="'+(pad+step*i)+'" y="'+(H-6)+'" text-anchor="middle" font-size="10" fill="#8a8f98">'+d+'</text>';}).join('');
+  return '<svg width="100%" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet">'+grid
+    +'<polygon points="'+area+'" fill="#fdeae3"/>'
+    +'<polyline points="'+pts.join(' ')+'" fill="none" stroke="#F05A22" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'+dots+labs+'</svg>';
+}
+function spark(vals,dir){
+  var W=64,H=22,max=Math.max.apply(null,vals),min=Math.min.apply(null,vals),rng=(max-min)||1;
+  var step=W/(vals.length-1);
+  var pts=vals.map(function(v,i){return (step*i)+','+(H-2-((v-min)/rng)*(H-4));}).join(' ');
+  var col=dir==='up'?'#52c41a':'#ff4d4f';
+  return '<svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'"><polyline points="'+pts+'" fill="none" stroke="'+col+'" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+}
+
+/* ---------- shared blocks ---------- */
+function aiCard(title,body,more){
+  return '<div class="ai-card"><div class="ai-h">'+ic.pulse.replace('stroke-width="2"','stroke-width="2"')+' '+title+'</div>'+body+'<span class="ai-more">'+more+' '+chev+'</span></div>';
+}
+function railList(title,titleIcon,items){
+  var lis=items.map(function(it){return '<div class="li"><div class="lico">'+it.icon+'</div><div><b>'+it.name+'</b><small>'+it.sub+'</small></div><span class="chev">'+chev+'</span></div>';}).join('');
+  return '<div class="card rc"><h3>'+titleIcon+title+'</h3><div class="list" style="margin:-4px -16px -12px">'+lis+'</div></div>';
+}
+function quickActions(items){
+  var b=items.map(function(it){return '<button class="qbtn">'+it.icon+it.label+'<span class="chev">'+chev+'</span></button>';}).join('');
+  return '<div class="card rc"><h3>'+ic.plus+'Quick actions</h3><div class="qa">'+b+'</div></div>';
+}
+function exploreRow(){
+  var types=[['Revenue',ic.wallet],['Users',ic.users],['Engagement',ic.pulse],['Payments',ic.wallet],['Retention',ic.funnel],['Events',ic.study]];
+  var t=types.map(function(x){return '<div class="exp"><div class="eico">'+x[1]+'</div><b>'+x[0]+'</b><small>Datasets & metrics</small></div>';}).join('');
+  return '<section class="explore"><div class="shead" style="margin-bottom:12px"><h2>Explore by data type</h2><span class="sh-note">Jump into a metric family</span></div><div class="expgrid">'+t+'</div></section>';
+}
+function banner(icon,title,sub,chips){
+  var c=chips.map(function(ch){return '<span class="bchip '+(ch.kind||'')+'">'+(ch.icon||'')+(ch.html||ch.text)+'</span>';}).join('');
+  return '<section class="banner"><div class="banner-in"><div class="rico">'+icon+'</div><div><div class="btitle">'+title+'</div><div class="bsub">'+sub+'</div></div><div class="bchips">'+c+'</div></div></section>';
+}
+
+/* ================= ROLE DATA + RENDER ================= */
+var R={};
+
+/* ---- role=game ---- */
+R.game=function(){
+  var col=[];
+  col.push(banner(ic.study,'Studio command center','Vy Vo · Game Studio Dreamers',[
+    {kind:'selector',icon:ic.box,html:'<span class="cv">Nghich Thuy Han ▾</span>'},
+    {kind:'scope',text:'Studio-scoped'},
+    {icon:ic.team,text:'2 games'}
+  ]));
+  col.push(heroBand('Key metrics — Nghich Thuy Han','Last 7 days · vs previous period',[
+    {label:'Gross Booking',value:'1.2B',arrow:'down',delta:'50.1%',tone:'neg',sub:'vs prev 80.33M',primary:true},
+    {label:'AOV',value:'23.2K',arrow:'up',delta:'10.1%',tone:'pos'},
+    {label:'PU',value:'6,329',arrow:'up',delta:'10.1%',tone:'pos'},
+    {label:'CVR',value:'87.3%',arrow:'up',delta:'10.1%',tone:'pos'}
+  ]));
+  col.push('<section class="herocharts">'
+    +'<div class="card chartcard"><div class="ch-h"><b>Distribution by shop</b><span class="ch-sub">362.6k total</span></div>'
+    +'<div style="display:flex;align-items:center;gap:16px">'+donut(80.3,'WEB','#F05A22',19.7,'IAP','#e7e9ec','362.6k','orders')
+    +'<div style="font-size:13px"><div style="margin-bottom:12px"><span class="legend"><i style="background:#F05A22"></i>WEB <b style="color:#1f1f1f">80.3%</b></span></div><div><span class="legend"><i style="background:#e7e9ec"></i>IAP <b style="color:#1f1f1f">19.7%</b></span></div></div></div></div>'
+    +'<div class="card chartcard"><div class="ch-h"><b>Weekly Gross Booking</b><span class="ch-sub">This week vs previous</span></div>'
+    +groupedBars([[58,50],[62,54],[55,60],[70,64],[68,58],[82,70],[90,76]],100)
+    +'<div class="legend"><span><i style="background:#F05A22"></i>This week</span><span><i style="background:#f0d6cb"></i>Previous</span></div></div>'
+    +'</section>');
+  col.push('<div class="shead"><h2>Your games</h2><span class="sh-note">Game Studio Dreamers · 2 games</span><a class="link">Manage games</a></div>');
+  col.push('<div class="tiles g2">'
+    +gameTile('Nghich Thuy Han','Game Studio Dreamers','Gross Booking','1.2B','PU','6,329','▼')
+    +gameTile('Dau La Mini','Fast Game Studio','Gross Booking','48.2M','PU','2,104','▲')
+    +'</div>');
+  col.push(exploreRow());
+
+  var rail=[];
+  rail.push(aiCard('AI summary — NTH',
+    '<p><b class="hot">Gross Booking dropped 50.1%</b> vs the previous 7-day window, driven mainly by the end of the Lunar event bundle. AOV, PU and CVR all held up (+10.1%), so the drop is volume-led, not conversion-led.</p>'
+    +'<p>WEB still carries <b>80.3%</b> of orders — IAP share is worth a promo push next cycle.</p>','Ask about Nghich Thuy Han'));
+  rail.push(railList('Your dashboards',ic.dash,[
+    {icon:ic.dash,name:'KPI Overview — NTH',sub:'Updated 4 min ago'},
+    {icon:ic.wallet,name:'Revenue Deep-dive',sub:'Updated today'}
+  ]));
+  rail.push(quickActions([
+    {icon:ic.plus,label:'New dashboard'},
+    {icon:ic.study,label:'Explore NTH metrics'},
+    {icon:ic.export,label:'Export weekly report'}
+  ]));
+  return {col:col.join(''),rail:rail.join(''),chip:['V','Vy Vo','Studio Analyst · Game Studio Dreamers'],greet:'Vy · Studio Analyst',qa:['KPI Overview — NTH','Revenue Deep-dive']};
+};
+function gameTile(name,studio,l1,v1,l2,v2,arrow){
+  var pos=arrow==='▲';
+  return '<div class="card tile"><div class="thumb">'+name+'<br>cover art</div>'
+    +'<div><div class="tname">'+name+'</div><div class="tstudio">'+studio+'</div></div>'
+    +'<div class="tstats"><div class="tstat"><b class="num">'+v1+' '+dlt(pos?'up':'down','',pos?'pos':'neg')+'</b><small>'+l1+'</small></div>'
+    +'<div class="tstat"><b class="num">'+v2+'</b><small>'+l2+'</small></div></div></div>';
+}
+
+/* ---- role=allgames ---- */
+R.allgames=function(){
+  var col=[];
+  col.push(banner(ic.study,'Portfolio command center','An Nguyen · FP&A · Finance',[
+    {kind:'scope',icon:ic.scope,text:'All games · 52'},
+    {icon:ic.team,text:'5 studios'},
+    {text:'Finance'}
+  ]));
+  col.push(heroBand('Portfolio metrics — all games','Last 7 days · vs previous period',[
+    {label:'Total Gross Booking',value:'48.6B',arrow:'up',delta:'8.4%',tone:'pos',sub:'vs prev 44.8B',primary:true},
+    {label:'Total PU',value:'512K',arrow:'up',delta:'6.2%',tone:'pos'},
+    {label:'Blended ARPPU',value:'94.9K',arrow:'down',delta:'2.1%',tone:'neg'},
+    {label:'Active games',value:'52',arrow:'up',delta:'+3',tone:'pos'}
+  ]));
+  col.push('<section class="herocharts" style="grid-template-columns:1fr">'
+    +'<div class="card chartcard"><div class="ch-h"><b>Gross Booking by studio</b><span class="ch-sub">Last 7 days · B VND</span></div>'
+    +vbars([{label:'GS1',val:15.2,hl:true},{label:'GS2',val:11.8},{label:'Dreamers',val:9.1},{label:'Fast',val:7.4},{label:'VNGG',val:5.1}],16,'')
+    +'</div></section>');
+  col.push('<div class="shead"><h2>Games leaderboard</h2><span class="sh-note">Top games by Gross Booking · last 7 days</span><a class="link">View all 52</a></div>');
+  col.push(leaderboard());
+  col.push(exploreRow());
+
+  var rail=[];
+  rail.push(aiCard('AI summary — portfolio',
+    '<p><b class="up">GS1 leads growth</b> (+12% led by Nghich Thuy Han), while <b class="hot">JX1 Castle Siege slipped 2%</b>. Blended ARPPU dipped 2.1% as new low-spend cohorts entered.</p>'
+    +'<p>Refund anomaly: VNGG refund rate reached <b class="hot">2.4%</b>, above the 1.8% portfolio average — worth flagging to LiveOps.</p>','Ask about the portfolio'));
+  rail.push(railList('Finance dashboards',ic.wallet,[
+    {icon:ic.pulse,name:'Payment & Revenue Realtime',sub:'Live'},
+    {icon:ic.wallet,name:'Gross Booking',sub:'Updated 6 min ago'},
+    {icon:ic.study,name:'Revenue vs Net',sub:'Updated today'}
+  ]));
+  rail.push(quickActions([
+    {icon:ic.export,label:'Export portfolio report…'},
+    {icon:ic.study,label:'Compare studios'},
+    {icon:ic.plus,label:'New finance dashboard'}
+  ]));
+  return {col:col.join(''),rail:rail.join(''),chip:['A','An Nguyen','FP&A Analyst · Finance'],greet:'An · FP&A Analyst',qa:['Gross Booking','Revenue vs Net']};
+};
+function leaderboard(){
+  var rows=[
+    [1,'Nghich Thuy Han','Game Studio Dreamers','12.1B','up','12%','pos',24.9,[8,9,9,10,11,12,12]],
+    [2,'Lineage 2 Mobile','GS1','9.4B','up','6%','pos',19.3,[8,8,9,8,9,9,9]],
+    [3,'JX1 Castle Siege','GS2','7.8B','down','2%','neg',16.0,[9,8,8,8,7,8,7]],
+    [4,'Gunny Origin','Fast Game Studio','5.2B','up','18%','pos',10.7,[3,3,4,4,4,5,5]],
+    [5,'Kiem The Origin','VNGG','4.1B','up','4%','pos',8.4,[3,4,4,4,4,4,4]]
+  ];
+  var body=rows.map(function(r){
+    return '<tr><td><div class="rank">'+r[0]+'</div></td>'
+      +'<td><div class="gname">'+r[1]+'</div><div class="gstudio">'+r[2]+'</div></td>'
+      +'<td class="r"><span class="gb">'+r[3]+'</span></td>'
+      +'<td class="r">'+dlt(r[4],r[5],r[6])+'</td>'
+      +'<td class="r"><div class="share-wrap"><div class="sharebar"><i style="width:'+(r[7]/24.9*100)+'%"></i></div><span class="sh">'+r[7].toFixed(1)+'%</span></div></td>'
+      +'<td class="r">'+spark(r[8],r[4])+'</td></tr>';
+  }).join('');
+  return '<div class="card lb"><table><thead><tr><th style="width:44px">#</th><th>Game · Studio</th><th class="r">Gross Booking</th><th class="r">Δ vs prev</th><th class="r">% of portfolio</th><th class="r">Trend</th></tr></thead><tbody>'+body+'</tbody></table></div>';
+}
+
+/* ---- role=crossgame ---- */
+R.crossgame=function(){
+  var col=[];
+  col.push(banner(ic.wallet,'Cross-game command center','Trang Le · Central LiveOps',[
+    {kind:'selector',icon:ic.pulse,html:'<span class="cv">IAP Refund ▾</span>'},
+    {kind:'scope',icon:ic.scope,text:'All games'},
+    {text:'No game owned'}
+  ]));
+  col.push(heroBand('IAP Refund — all games','Last 7 days · vs previous period',[
+    {label:'Refund rate',value:'1.8%',arrow:'down',delta:'0.3pt',tone:'pos',sub:'lower is better',primary:true},
+    {label:'Refund amount',value:'214M',arrow:'up',delta:'5.0%',tone:'neg'},
+    {label:'Disputes',value:'1,204',arrow:'down',delta:'8%',tone:'pos'},
+    {label:'Auto-approved',value:'92%',arrow:'up',delta:'1pt',tone:'pos'}
+  ]));
+  col.push('<section class="herocharts" style="grid-template-columns:1fr">'
+    +'<div class="card chartcard"><div class="ch-h"><b>Refund rate by studio</b><span class="ch-sub">VNGG is top offender at 2.4%</span></div>'
+    +hbars([{label:'GS1',val:2.1},{label:'GS2',val:1.4},{label:'Dreamers',val:1.9},{label:'Fast',val:1.2},{label:'VNGG',val:2.4,hl:true}],2.4,'%')
+    +'</div></section>');
+  col.push('<div class="shead"><h2>Cross-game watchlist</h2><span class="sh-note">Metric themes tracked across all games</span><a class="link">Configure watchlist</a></div>');
+  col.push('<div class="watch">'
+    +watchCard('IAP Refund rate','1.8%',' avg','top offender','VNGG 2.4%','bad',[3,2,4,3,2,5,4],5)
+    +watchCard('Level-up completion (D7)','61%','',' lowest','JX1 48%','bad',[3,3,2,2,3,2,2],3,1)
+    +watchCard('Payment success rate','97.3%','','dip','Gunny 95.1%','bad',[5,5,4,5,3,5,5],5,4)
+    +watchCard('D7 Retention','29%','','best','NTH 31%','good',[4,4,5,4,4,5,5],5,4)
+    +'</div>');
+  col.push('<div class="shead"><h2>Cross-game reports</h2></div>');
+  col.push('<div class="card list">'
+    +'<div class="li"><div class="lico">'+ic.pulse+'</div><div><b>Level-up performance — all games</b><small>Completion & drop-off by level · 52 games</small></div><span class="chev">'+chev+'</span></div>'
+    +'<div class="li"><div class="lico">'+ic.wallet+'</div><div><b>IAP refund by studio</b><small>Rate, amount & dispute breakdown</small></div><span class="chev">'+chev+'</span></div>'
+    +'<div class="li"><div class="lico">'+ic.funnel+'</div><div><b>Payment funnel cross-game</b><small>Init → success by provider</small></div><span class="chev">'+chev+'</span></div>'
+    +'</div>');
+
+  var rail=[];
+  rail.push(aiCard('AI summary — cross-game',
+    '<p><b class="up">Refund rate improved 0.3pt</b> to 1.8% overall, yet refund <b class="hot">amount rose 5%</b> — high-value orders are driving the money even as volume falls.</p>'
+    +'<p><b class="hot">VNGG (2.4%)</b> is the clear outlier; Gunny payment success dipped to 95.1%. Both merit a LiveOps ticket.</p>','Ask about cross-game anomalies'));
+  rail.push(railList('Cross-game reports',ic.doc,[
+    {icon:ic.pulse,name:'Level-up performance',sub:'All games'},
+    {icon:ic.wallet,name:'IAP refund by studio',sub:'Updated 12 min ago'},
+    {icon:ic.funnel,name:'Payment funnel cross-game',sub:'Updated today'}
+  ]));
+  rail.push(quickActions([
+    {icon:ic.plus,label:'Add metric to watchlist'},
+    {icon:ic.export,label:'Export refund report'},
+    {icon:ic.shield,label:'Open dispute queue'}
+  ]));
+  return {col:col.join(''),rail:rail.join(''),chip:['T','Trang Le','LiveOps Analyst · Central LiveOps'],greet:'Trang · LiveOps Analyst',qa:['IAP refund by studio','Level-up performance']};
+};
+function watchCard(label,val,suffix,noteLbl,noteVal,tone,bars,hlIdx,dummy){
+  var b=bars.map(function(v,i){return '<i class="'+(i===hlIdx?'hl':'')+'" style="height:'+(v/5*100)+'%"></i>';}).join('');
+  return '<div class="card wcard"><div class="wl">'+label+'</div>'
+    +'<div class="wv num">'+val+'<small>'+suffix+'</small></div>'
+    +'<div class="wnote"><span class="flag '+tone+'">'+noteLbl+'</span> '+noteVal+'</div>'
+    +'<div class="wbars">'+b+'</div></div>';
+}
+
+/* ---- role=product ---- */
+R.product=function(){
+  var col=[];
+  col.push(banner(ic.box,'Product command center','Huy Pham · Miniapps',[
+    {kind:'scope',icon:ic.scope,text:'All miniapps · 8'},
+    {icon:ic.team,text:'Product'},
+    {text:'No game KPIs'}
+  ]));
+  col.push(heroBand('Miniapp metrics — all miniapps','Last 7 days · vs previous period',[
+    {label:'MAU',value:'1.24M',arrow:'up',delta:'9.0%',tone:'pos',sub:'monthly active users',primary:true},
+    {label:'New users',value:'82K',arrow:'up',delta:'12%',tone:'pos'},
+    {label:'D7 Retention',value:'24%',arrow:'up',delta:'1pt',tone:'pos'},
+    {label:'Feature adoption',value:'63%',arrow:'up',delta:'4pt',tone:'pos'}
+  ]));
+  col.push('<section class="herocharts">'
+    +'<div class="card chartcard"><div class="ch-h"><b>Feature adoption</b><span class="ch-sub">of active users</span></div>'
+    +'<div style="display:flex;align-items:center;gap:16px">'+donut(63,'Adopted','#F05A22',37,'Not yet','#e7e9ec','63%','adopted')
+    +'<div style="font-size:13px"><div style="margin-bottom:12px"><span class="legend"><i style="background:#F05A22"></i>Adopted <b style="color:#1f1f1f">63%</b></span></div><div><span class="legend"><i style="background:#e7e9ec"></i>Not yet <b style="color:#1f1f1f">37%</b></span></div></div></div></div>'
+    +'<div class="card chartcard"><div class="ch-h"><b>Weekly active users</b><span class="ch-sub">last 7 weeks · millions</span></div>'
+    +lineWau([1.10,1.14,1.18,1.15,1.20,1.22,1.24],1.30)
+    +'<div class="legend"><span><i style="background:#F05A22"></i>Weekly active users (M)</span></div></div>'
+    +'</section>');
+  col.push('<div class="shead"><h2>Your miniapps</h2><span class="sh-note">Miniapps · 8 total</span><a class="link">Manage miniapps</a></div>');
+  col.push('<div class="tiles g4">'
+    +miniTile('Payment Mini','Fintech','420K')
+    +miniTile('Rewards Hub','Growth','310K')
+    +miniTile('Event Center','LiveOps','180K')
+    +miniTile('Referral','Growth','96K')
+    +'</div>');
+  col.push(exploreRow());
+
+  var rail=[];
+  rail.push(aiCard('AI summary — product',
+    '<p><b class="up">MAU crossed 1.24M</b> (+9%), with New users up 12% — Rewards Hub referral loop is the main driver.</p>'
+    +'<p>Feature adoption reached <b class="up">63%</b> (+4pt), but D7 retention is still soft at 24% — onboarding drop-off after day 2 is the biggest lever.</p>','Ask about miniapps'));
+  rail.push(railList('Product dashboards',ic.dash,[
+    {icon:ic.funnel,name:'Adoption funnel',sub:'Updated 8 min ago'},
+    {icon:ic.users,name:'Retention cohort',sub:'Updated today'},
+    {icon:ic.pulse,name:'Feature usage',sub:'Live'}
+  ]));
+  rail.push(quickActions([
+    {icon:ic.plus,label:'New product dashboard'},
+    {icon:ic.funnel,label:'Build adoption funnel'},
+    {icon:ic.export,label:'Export MAU report'}
+  ]));
+  return {col:col.join(''),rail:rail.join(''),chip:['H','Huy Pham','Product Analyst · Miniapps'],greet:'Huy · Product Analyst',qa:['Adoption funnel','Retention cohort']};
+};
+function miniTile(name,tag,mau){
+  return '<div class="card tile"><div class="thumb">'+name+'<br>icon</div>'
+    +'<div><div class="tname">'+name+'</div><div style="margin-top:5px"><span class="tag">'+tag+'</span></div></div>'
+    +'<div class="tstats"><div class="tstat"><b class="num">'+mau+'</b><small>MAU</small></div></div></div>';
+}
+
+/* ================= boot ================= */
+(function(){
+  var role=(new URLSearchParams(location.search).get('role')||'game').toLowerCase();
+  if(!R[role])role='game';
+  var d=R[role]();
+  document.getElementById('col').innerHTML=d.col;
+  document.getElementById('rail').innerHTML=d.rail;
+  document.getElementById('meav').textContent=d.chip[0];
+  document.getElementById('mename').textContent=d.chip[1];
+  document.getElementById('merole').textContent=d.chip[2];
+  document.getElementById('topav').textContent=d.chip[0];
+  document.getElementById('topsub').textContent=d.greet;
+  document.getElementById('qa1t').textContent=d.qa[0];
+  document.getElementById('qa2t').textContent=d.qa[1];
+})();
+</script>
+</body>
+</html>
